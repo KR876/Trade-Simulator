@@ -178,7 +178,7 @@ function Welcome() {
                     <div className="bg-zinc-900 rounded-3xl border border-zinc-800 p-12">
                         <h2 className="text-4xl font-bold text-white mb-4">Ready to Start Your Investment Journey?</h2>
                         <p className="text-xl text-gray-400 mb-8"> Join thousands of users learning to invest with confidence </p>
-                        <Link to="/login">
+                        <Link to="/signup">
                             <button className="px-10 py-4 bg-blue-600 text-white font-bold text-lg rounded-lg hover:bg-blue-700 transition-all duration-300">
                                 Create Free Account
                             </button>
