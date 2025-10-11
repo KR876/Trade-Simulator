@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:14.1
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=docker
+    ports:
+      - '1234:5432'
+    volumes:
+      - ./.data/postgres-data:/var/lib/postgresql/data
+  yfinance-proxy:
+    build: ./yfinance-proxy
+    networks: [yfnet]
+    ports:
+      - '8144:80'
+    volumes:
+      - ./.data/yfinance-cache:/root/.cache/py-yfinance
+
+networks:
+  # Yahoo Finance seems broken via IPv4 :c (or I got IP-blocked :/)
+  yfnet:
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: fdcc:553b:19f2:3c54::/64
