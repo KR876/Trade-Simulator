@@ -16,6 +16,8 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import com.example.backend.authentication.model.User;
+import com.example.backend.authentication.repository.UserRepository;
 
 import javax.crypto.SecretKey;
 import java.io.IOException;
@@ -27,6 +29,7 @@ import java.util.Optional;
 @Slf4j
 public class JwtRequestFilter extends OncePerRequestFilter {
     private final SecretKey key;
+    private final UserRepository userRepository;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
@@ -45,7 +48,15 @@ public class JwtRequestFilter extends OncePerRequestFilter {
     }
 
     private Authentication buildAuthToken(Claims tokenBody){
-        return new UsernamePasswordAuthenticationToken(tokenBody.getSubject(), null,
+        String username = tokenBody.getSubject();
+
+        User user = userRepository.findByUsername(username).orElse(null);
+
+        if (user == null) {
+            return null;
+        }
+
+        return new UsernamePasswordAuthenticationToken(user, null,
                 List.of(new SimpleGrantedAuthority(String.valueOf(tokenBody.get("role")))));
     }
 
