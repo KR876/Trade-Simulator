@@ -2,6 +2,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState, useEffect } from "react";
 import { TrendingUp, TrendingDown } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Area,
   AreaChart,
@@ -14,8 +17,11 @@ import {
 export function TradingPanel({ selectedStock }) {
   const [loading, setLoading] = useState(false);
   const [stock, setStock] = useState(null);
+    const [quantity, setQuantity] = useState(1);
+    const [tradeLoading, setTradeLoading] = useState(false);
+    const [tradeMessage, setTradeMessage] = useState(null);
 
-  useEffect(() => {
+    useEffect(() => {
     async function fetchStockDetails() {
       if (!selectedStock) {
         setStock(null);
@@ -52,6 +58,52 @@ export function TradingPanel({ selectedStock }) {
     }
     return data;
   };
+
+    const handleTrade = async (type) => {
+        if (quantity <= 0) {
+            setTradeMessage({ type: 'error', text: 'Quantity must be positive' });
+            return;
+        }
+
+        try {
+            setTradeLoading(true);
+            setTradeMessage(null);
+
+            const response = await fetch(`/api/trade/${type}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    symbol: selectedStock,
+                    quantity: parseInt(quantity),
+                }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                setTradeMessage({
+                    type: 'success',
+                    text: data.message,
+                });
+                setQuantity(1);
+            } else {
+                setTradeMessage({
+                    type: 'error',
+                    text: data.message || 'Trade failed',
+                });
+            }
+        } catch (error) {
+            console.error('Trade error:', error);
+            setTradeMessage({
+                type: 'error',
+                text: 'Failed to execute trade',
+            });
+        } finally {
+            setTradeLoading(false);
+        }
+    };
 
   if (!selectedStock || !stock) {
     return (
@@ -179,6 +231,59 @@ export function TradingPanel({ selectedStock }) {
                 </AreaChart>
               </ResponsiveContainer>
             </div>
+              <div className="border-t border-border pt-6">
+                  <h3 className="text-lg font-semibold text-card-foreground mb-4">
+                      Trade
+                  </h3>
+                  <div className="space-y-4">
+                      <div className="space-y-2">
+                          <Label htmlFor="quantity" className="text-foreground">
+                              Quantity
+                          </Label>
+                          <Input
+                              id="quantity"
+                              type="number"
+                              min="1"
+                              value={quantity}
+                              onChange={(e) => setQuantity(e.target.value)}
+                              className="bg-background text-foreground"
+                              disabled={tradeLoading}
+                          />
+                          <p className="text-sm text-muted-foreground">
+                              Total: ${(stock.info.marketPrice * quantity).toFixed(2)}
+                          </p>
+                      </div>
+
+                      {tradeMessage && (
+                          <div
+                              className={`p-3 rounded-lg text-sm ${
+                                  tradeMessage.type === 'success'
+                                      ? 'bg-chart-2/10 text-chart-2 border border-chart-2/20'
+                                      : 'bg-chart-1/10 text-chart-1 border border-chart-1/20'
+                              }`}
+                          >
+                              {tradeMessage.text}
+                          </div>
+                      )}
+                      <div className="grid grid-cols-2 gap-3">
+                          <Button
+                              onClick={() => handleTrade('buy')}
+                              disabled={tradeLoading}
+                              className="bg-chart-2 hover:bg-chart-2/90 text-white"
+                          >
+                              {tradeLoading ? 'Processing...' : 'Buy'}
+                          </Button>
+                          <Button
+                              onClick={() => handleTrade('sell')}
+                              disabled={tradeLoading}
+                              variant="destructive"
+                              className="bg-chart-1 hover:bg-chart-1/90 text-white"
+                          >
+                              {tradeLoading ? 'Processing...' : 'Sell'}
+                          </Button>
+                      </div>
+                  </div>
+              </div>
           </CardContent>
         </>
       )}

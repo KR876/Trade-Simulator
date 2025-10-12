@@ -2,6 +2,7 @@ package com.example.backend.stocks.mapper;
 
 import com.example.backend.stocks.dto.TradeResponse;
 import com.example.backend.stocks.model.Transaction;
+import com.example.backend.stocks.model.TransactionType;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -20,7 +21,9 @@ public interface TradeMapper {
     TradeResponse toTradeResponse(Transaction transaction, BigDecimal newBalance);
 
     default String buildMessage(Transaction transaction) {
-        return "Successfully " + transaction.getType().toString().toLowerCase() + " " +
-                transaction.getQuantity() + " shares of " + transaction.getStockSymbol();
+        String action = transaction.getType() == TransactionType.BUY ? "bought" : "sold";
+        String symbol = transaction.getStockSymbol().replace("yf:", "");
+        return "Successfully " + action + " " +
+                transaction.getQuantity() + " shares of " + symbol;
     }
 }
