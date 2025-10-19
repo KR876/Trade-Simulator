@@ -11,7 +11,8 @@ import java.time.LocalDateTime;
 @Table(name = "portfolios", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"user_id", "stock_symbol"})
 })
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Portfolio {
