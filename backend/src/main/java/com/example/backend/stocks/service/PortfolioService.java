@@ -11,6 +11,7 @@ import com.example.backend.stocks.model.Portfolio;
 import com.example.backend.stocks.model.PortfolioValueHistory;
 import com.example.backend.stocks.repository.PortfolioRepository;
 import com.example.backend.stocks.repository.PortfolioValueHistoryRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -92,6 +93,7 @@ public class PortfolioService {
     }
 
     @Scheduled(cron = "0 0 23 * * *", zone = "UTC")
+    @Transactional
     public void computeTodayHistory() {
         List<Portfolio> portfolios = portfolioRepository.findAll();
         List<User> users = userRepository.findAll();
