@@ -10,4 +10,6 @@
         <include file="/db/changelog/add-balance-to-user.xml"/>
         <include file="/db/changelog/create-portfolio-table.xml"/>
         <include file="/db/changelog/create-transaction-table.xml"/>
+    <include file="/db/changelog/create-portfolio-value-history-table.xml"/>
+    <include file="/db/changelog/create-leaderboard-data-table.xml"/>
 </databaseChangeLog>

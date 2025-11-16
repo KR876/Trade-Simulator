@@ -8,19 +8,28 @@ import com.example.backend.stocks.dto.Holding;
 import com.example.backend.stocks.dto.PortfolioResponse;
 import com.example.backend.stocks.mapper.PortfolioMapper;
 import com.example.backend.stocks.model.Portfolio;
+import com.example.backend.stocks.model.PortfolioValueHistory;
 import com.example.backend.stocks.repository.PortfolioRepository;
+import com.example.backend.stocks.repository.PortfolioValueHistoryRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
 public class PortfolioService {
     private final PortfolioRepository portfolioRepository;
+    private final PortfolioValueHistoryRepository portfolioValueHistoryRepository;
     private final FinanceDataSource financeDataSource;
     private final UserRepository userRepository;
     private final PortfolioMapper portfolioMapper;
@@ -81,5 +90,47 @@ public class PortfolioService {
                 portfolioReturnPercent.setScale(2, RoundingMode.HALF_UP),
                 investmentReturnPercent.setScale(2, RoundingMode.HALF_UP)
         );
+    }
+
+    @Scheduled(cron = "0 0 23 * * *", zone = "UTC")
+    @Transactional
+    public void computeTodayHistory() {
+        List<Portfolio> portfolios = portfolioRepository.findAll();
+        List<User> users = userRepository.findAll();
+
+        Map<String, BigDecimal> stockPriceCache = new HashMap<>();
+        Map<Long, BigDecimal> userPortfolioValues = new HashMap<>();
+
+        for (Portfolio portfolio : portfolios) {
+            String symbol = portfolio.getStockSymbol();
+            if (!stockPriceCache.containsKey(symbol)) {
+                StockInfoSimple stock = financeDataSource.getStockInfo(symbol);
+                BigDecimal currentPrice = BigDecimal.valueOf(stock.getMarketPrice())
+                        .setScale(2, RoundingMode.HALF_UP);
+                stockPriceCache.put(symbol, currentPrice);
+            }
+
+            Long userId = portfolio.getUserId();
+            BigDecimal currentPrice = stockPriceCache.get(portfolio.getStockSymbol());
+            BigDecimal holdingValue = currentPrice.multiply(BigDecimal.valueOf(portfolio.getQuantity()));
+
+            BigDecimal totalValue = userPortfolioValues.getOrDefault(userId, BigDecimal.ZERO);
+            totalValue = totalValue.add(holdingValue);
+            userPortfolioValues.put(userId, totalValue);
+        }
+
+        LocalDate todayDate = LocalDate.now(ZoneOffset.UTC);
+
+        List<PortfolioValueHistory> historyEntries = new ArrayList<>();
+        for (User user : users) {
+            Long userId = user.getId();
+            BigDecimal cashValue = user.getBalance();
+            BigDecimal portfolioValue = userPortfolioValues.getOrDefault(userId, BigDecimal.ZERO);
+            BigDecimal totalValue = cashValue.add(portfolioValue);
+
+            historyEntries.add(new PortfolioValueHistory(user, todayDate, totalValue));
+        }
+
+        portfolioValueHistoryRepository.saveAll(historyEntries);
     }
 }

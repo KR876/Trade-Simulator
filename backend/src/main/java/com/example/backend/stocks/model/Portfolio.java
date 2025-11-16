@@ -2,7 +2,10 @@ package com.example.backend.stocks.model;
 
 import com.example.backend.authentication.model.User;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -21,9 +24,12 @@ public class Portfolio {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @Column(name = "user_id", updatable = false, insertable = false, nullable = false)
+    private Long userId;
 
     @Column(name = "stock_symbol", nullable = false)
     private String stockSymbol;
