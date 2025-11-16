@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="005-create-leaderboard-data-table" author="your-name">
+        <createTable tableName="leaderboard_data">
+            <column name="user_id" type="BIGINT">
+                <constraints primaryKey="true" primaryKeyName="leaderboard_data_pk"/>
+            </column>
+            <column name="change_1d" type="DECIMAL(19, 2)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="change_7d" type="DECIMAL(19, 2)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="change_30d" type="DECIMAL(19, 2)">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="leaderboard_data"
+                baseColumnNames="user_id"
+                referencedTableName="user"
+                referencedColumnNames="id"
+                constraintName="leaderboard_data_user_id_fk"
+                onDelete="CASCADE"/>
+
+    </changeSet>
+
+</databaseChangeLog>
