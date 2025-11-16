@@ -20,7 +20,7 @@
 
         <addPrimaryKey
                 tableName="portfolio_value_history"
-                columnNames="user_id, date"
+                columnNames="date, user_id"
                 constraintName="portfolio_value_history_pk"/>
     </changeSet>
 
