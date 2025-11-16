@@ -22,6 +22,14 @@
                 tableName="portfolio_value_history"
                 columnNames="date, user_id"
                 constraintName="portfolio_value_history_pk"/>
+
+        <addForeignKeyConstraint
+                baseTableName="portfolio_value_history"
+                baseColumnNames="user_id"
+                referencedTableName="user"
+                referencedColumnNames="id"
+                constraintName="portfolio_value_history_user_id_fk"
+                onDelete="CASCADE"/>
     </changeSet>
 
 </databaseChangeLog>
