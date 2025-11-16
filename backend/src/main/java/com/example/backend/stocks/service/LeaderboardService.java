@@ -2,6 +2,8 @@ package com.example.backend.stocks.service;
 
 import com.example.backend.authentication.model.User;
 import com.example.backend.authentication.repository.UserRepository;
+import com.example.backend.stocks.dto.LeaderboardEntry;
+import com.example.backend.stocks.dto.LeaderboardType;
 import com.example.backend.stocks.model.LeaderboardData;
 import com.example.backend.stocks.model.PortfolioValueHistory;
 import com.example.backend.stocks.repository.LeaderboardDataRepository;
@@ -18,6 +20,7 @@ import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +28,26 @@ public class LeaderboardService {
     private final UserRepository userRepository;
     private final PortfolioValueHistoryRepository portfolioValueHistoryRepository;
     private final LeaderboardDataRepository leaderboardDataRepository;
+
+    public List<LeaderboardEntry> getLeaderboard(LeaderboardType leaderboardType) {
+        List<LeaderboardData> leaderboardData = switch (leaderboardType) {
+            case LeaderboardType.CHANGE_1D -> leaderboardDataRepository.findAllOrderByChange1dDesc();
+            case LeaderboardType.CHANGE_7D -> leaderboardDataRepository.findAllOrderByChange7dDesc();
+            case LeaderboardType.CHANGE_30D -> leaderboardDataRepository.findAllOrderByChange30dDesc();
+        };
+
+        return leaderboardData.stream().map(data -> {
+            BigDecimal change = switch (leaderboardType) {
+                case LeaderboardType.CHANGE_1D -> data.getChange1d();
+                case LeaderboardType.CHANGE_7D -> data.getChange7d();
+                case LeaderboardType.CHANGE_30D -> data.getChange30d();
+            };
+            if (change == null) {
+                return null;
+            }
+            return new LeaderboardEntry(data.getUser().getUsername(), change.doubleValue());
+        }).filter(Objects::nonNull).toList();
+    }
 
     @Transactional
     @Scheduled(cron = "0 30 0 * * ?", zone = "UTC")
