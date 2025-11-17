@@ -44,6 +44,7 @@ public class PortfolioService {
             holding.setCurrentPrice(
                     (BigDecimal.valueOf(stock.getMarketPrice()))
                             .setScale(2, RoundingMode.HALF_UP));
+            holding.setStockName(stock.getName());
 
             holdings.add(holding);
 
