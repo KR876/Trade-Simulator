@@ -20,6 +20,12 @@ public class Holding {
     private String stockSymbol;
 
     @Schema(
+            description = "Full name of the stock",
+            example = "Apple Inc."
+    )
+    private String stockName;
+
+    @Schema(
             description = "Number of shares owned",
             example = "50"
     )
