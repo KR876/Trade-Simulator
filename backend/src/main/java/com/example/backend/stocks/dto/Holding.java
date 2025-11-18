@@ -11,8 +11,8 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 public class Holding {
     private String stockSymbol;
+    private String stockName;
     private Integer quantity;
     private BigDecimal averagePurchasePrice;
     private BigDecimal currentPrice;
-
 }
