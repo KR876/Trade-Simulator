@@ -26,6 +26,18 @@ public class Holding {
     private String stockName;
 
     @Schema(
+            description = "Sector to which the stock belongs",
+            example = "Technology"
+    )
+    private String sector;
+
+    @Schema(
+            description = "Country where the stock is listed or headquartered",
+            example = "USA"
+    )
+    private String country;
+
+    @Schema(
             description = "Number of shares owned",
             example = "50"
     )

@@ -5,6 +5,7 @@ import Welcome from "@/pages/Welcome.jsx";
 import Trade from "@/pages/Trade.jsx";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import Portfolio from "@/pages/Portfolio.jsx";
+import Dashboard from "@/pages/Dashboard.jsx";
 
 const queryClient = new QueryClient();
 
@@ -17,6 +18,7 @@ function App() {
                 <Route path="/signup" element={<Signup/>}/>
                 <Route path="/trade" element={<Trade/>}/>
                 <Route path="/portfolio" element={<Portfolio/>}/>
+                <Route path="/dashboard" element={<Dashboard/>}/>
             </Routes>
         </QueryClientProvider>
     );
