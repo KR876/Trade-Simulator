@@ -13,5 +13,7 @@ public class YFTickerInfo {
         public Float regularMarketChange;
         public Float regularMarketChangePercent;
         public Float regularMarketPrice;
+        public String sector;
+        public String country;
     }
 }

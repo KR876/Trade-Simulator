@@ -3,6 +3,7 @@ package com.example.backend.stocks.service;
 import com.example.backend.authentication.model.User;
 import com.example.backend.authentication.repository.UserRepository;
 import com.example.backend.finance.FinanceDataSource;
+import com.example.backend.finance.dto.StockInfoExtended;
 import com.example.backend.finance.dto.StockInfoSimple;
 import com.example.backend.stocks.dto.Holding;
 import com.example.backend.stocks.dto.PortfolioResponse;
@@ -49,10 +50,13 @@ public class PortfolioService {
             String symbol = portfolio.getStockSymbol().replace("yf:", "");
             holding.setStockSymbol(symbol);
 
-            StockInfoSimple stock = financeDataSource.getStockInfo(portfolio.getStockSymbol());
+            StockInfoExtended stock = financeDataSource.getStockInfoExtended(portfolio.getStockSymbol());
             holding.setCurrentPrice(
                     (BigDecimal.valueOf(stock.getMarketPrice()))
                             .setScale(2, RoundingMode.HALF_UP));
+            holding.setStockName(stock.getName());
+            holding.setSector(stock.getSector());
+            holding.setCountry(stock.getCountry());
 
             holdings.add(holding);
 

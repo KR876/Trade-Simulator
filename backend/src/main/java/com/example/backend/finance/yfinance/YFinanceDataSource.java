@@ -2,6 +2,7 @@ package com.example.backend.finance.yfinance;
 
 import com.example.backend.finance.FinanceDataSource;
 import com.example.backend.finance.dto.StockHistory;
+import com.example.backend.finance.dto.StockInfoExtended;
 import com.example.backend.finance.dto.StockInfoSimple;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -61,6 +62,16 @@ public class YFinanceDataSource implements FinanceDataSource {
         URI uri = INFO_URI.expand(symbol).toUri();
         YFTickerInfo rawResult = restClient.get().uri(uri).retrieve().body(YFTickerInfo.class);
         return mapper.map(rawResult.getInfo());
+    }
+
+    @Override
+    public StockInfoExtended getStockInfoExtended(String identifier) {
+        // parse identifier (yf:symbol) back to symbol
+        String symbol = identifier.split(":", 2)[1];
+
+        URI uri = INFO_URI.expand(symbol).toUri();
+        YFTickerInfo rawResult = restClient.get().uri(uri).retrieve().body(YFTickerInfo.class);
+        return mapper.mapExtended(rawResult.getInfo());
     }
 
     @Override
