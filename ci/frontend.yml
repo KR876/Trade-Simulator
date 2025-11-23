@@ -56,8 +56,8 @@ frontend_deploy:
     - ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "
       echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin &&
       cd /opt/web-project &&
-      docker-compose pull frontend &&
-      docker-compose up -d frontend"
+      docker-compose down &&
+      docker-compose up -d"
   rules:
     - changes:
         - frontend/**/*
