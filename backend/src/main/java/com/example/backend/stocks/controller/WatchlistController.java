@@ -1,7 +1,6 @@
 package com.example.backend.stocks.controller;
 
 import com.example.backend.authentication.model.User;
-import com.example.backend.authentication.repository.UserRepository;
 import com.example.backend.finance.dto.StockInfoSimple;
 import com.example.backend.stocks.dto.WatchlistRequest;
 import com.example.backend.stocks.service.WatchListService;
@@ -24,22 +23,6 @@ import java.util.List;
 @Tag(name = "Watchlist", description = "Manage user's stock watchlist")
 public class WatchlistController {
     private final WatchListService watchlistService;
-    private final UserRepository userRepository;
-
-//    @PostMapping
-//    public void addWatchlist(@RequestBody @Valid WatchlistRequest watchlist, @AuthenticationPrincipal User user) {
-//        watchlistService.addWatchlist(user, watchlist);
-//    }
-//
-//    @DeleteMapping
-//    public void deleteWatchlist(@RequestBody @Valid WatchlistRequest watchlist, @AuthenticationPrincipal User user) {
-//        watchlistService.deleteWatchlist(user, watchlist);
-//    }
-//
-//    @GetMapping
-//    public List<StockInfoSimple> getWatchlists(@AuthenticationPrincipal User user) {
-//        return watchlistService.getWatchlists(user);
-//    }
 
     @Operation(
             summary = "Add stock to watchlist",
@@ -49,9 +32,9 @@ public class WatchlistController {
     @ApiResponse(responseCode = "401", description = "Unauthorized - user not authenticated")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public void addWatchlist(@RequestBody @Valid WatchlistRequest request) {
-        User user = userRepository.findByUsername("testuser")
-                .orElseThrow(() -> new RuntimeException("User not found"));
+    public void addWatchlist(
+            @AuthenticationPrincipal User user,
+            @RequestBody @Valid WatchlistRequest request) {
         watchlistService.addWatchlist(user, request);
     }
 
@@ -66,9 +49,9 @@ public class WatchlistController {
             content = @Content(schema = @Schema(ref = "#/components/schemas/ErrorResponse"))
     )
     @DeleteMapping
-    public void deleteWatchlist(@RequestBody @Valid WatchlistRequest request) {
-        User user = userRepository.findByUsername("testuser")
-                .orElseThrow(() -> new RuntimeException("User not found"));
+    public void deleteWatchlist(
+            @AuthenticationPrincipal User user,
+            @RequestBody @Valid WatchlistRequest request) {
         watchlistService.deleteWatchlist(user, request);
     }
 
@@ -83,10 +66,7 @@ public class WatchlistController {
             content = @Content(schema = @Schema(ref = "#/components/schemas/ErrorResponse"))
     )
     @GetMapping
-    public List<StockInfoSimple> getWatchlist() {
-        User user = userRepository.findByUsername("testuser")
-                .orElseThrow(() -> new RuntimeException("User not found"));
+    public List<StockInfoSimple> getWatchlist(@AuthenticationPrincipal User user) {
         return watchlistService.getWatchlist(user);
     }
-
 }
