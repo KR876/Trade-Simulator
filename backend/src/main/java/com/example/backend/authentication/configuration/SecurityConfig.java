@@ -21,8 +21,9 @@ public class SecurityConfig {
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
-                                .requestMatchers("/public/**").permitAll()
-                                .anyRequest().permitAll() // currently all allowed
+                                .requestMatchers("/api/auth/**").permitAll()
+                                .requestMatchers("/api/public/**").permitAll()
+                                .anyRequest().authenticated()
                         ).addFilterBefore(jwtRequestFilterFilter, UsernamePasswordAuthenticationFilter.class);
                 return http.build();
     }

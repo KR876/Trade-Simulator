@@ -33,6 +33,10 @@ public class TradeService {
 
     @Transactional
     public TradeResponse buyStock(User user, TradeRequest request) {
+        // re-fetch user with pessimistic lock to prevent concurrent transactions
+        User lockedUser = userRepository.findByIdAndLock(user.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
         // Validate inputs
         if (request.getQuantity() <= 0) {
             return new TradeResponse(false, "Quantity must be positive", null, null, null, null, null);
@@ -47,17 +51,17 @@ public class TradeService {
         BigDecimal currentPrice = BigDecimal.valueOf(stock.getMarketPrice());
         BigDecimal totalCost = currentPrice.multiply(new BigDecimal(request.getQuantity()));
 
-        // Check balance
-        if (user.getBalance().compareTo(totalCost) < 0) {
-            return new TradeResponse(false, "Insufficient funds", null, null, null, null, user.getBalance());
+        // Check balance using locked user
+        if (lockedUser.getBalance().compareTo(totalCost) < 0) {
+            return new TradeResponse(false, "Insufficient funds", null, null, null, null, lockedUser.getBalance());
         }
 
-        // Deduct balance
-        user.setBalance(user.getBalance().subtract(totalCost));
-        userRepository.save(user);
+        // Deduct balance from locked user
+        lockedUser.setBalance(lockedUser.getBalance().subtract(totalCost));
+        userRepository.save(lockedUser);
 
         // Update portfolio
-        Optional<Portfolio> existingPortfolio = portfolioRepository.findByUserAndStockSymbol(user, request.getSymbol());
+        Optional<Portfolio> existingPortfolio = portfolioRepository.findByUserAndStockSymbol(lockedUser, request.getSymbol());
 
         if (existingPortfolio.isPresent()) {
             Portfolio portfolio = existingPortfolio.get();
@@ -70,32 +74,36 @@ public class TradeService {
             portfolio.setLastUpdated(LocalDateTime.now());
             portfolioRepository.save(portfolio);
         } else {
-            Portfolio portfolio = new Portfolio(user, request.getSymbol(), request.getQuantity(), currentPrice);
+            Portfolio portfolio = new Portfolio(lockedUser, request.getSymbol(), request.getQuantity(), currentPrice);
             portfolioRepository.save(portfolio);
         }
 
         // Save transaction
         Transaction transaction = new Transaction(
-                user, request.getSymbol(), TransactionType.BUY,
+                lockedUser, request.getSymbol(), TransactionType.BUY,
                 request.getQuantity(), currentPrice, totalCost
         );
         transactionRepository.save(transaction);
 
         // Use MapStruct mapper
-        return tradeMapper.toTradeResponse(transaction, user.getBalance());
+        return tradeMapper.toTradeResponse(transaction, lockedUser.getBalance());
     }
 
     @Transactional
     public TradeResponse sellStock(User user, TradeRequest request) {
+        // re-fetch user with pessimistic lock to prevent concurrent transactions
+        User lockedUser = userRepository.findByIdAndLock(user.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
         // Validate inputs
         if (request.getQuantity() <= 0) {
             return new TradeResponse(false, "Quantity must be positive", null, null, null, null, null);
         }
 
         // Check ownership
-        Optional<Portfolio> portfolioOpt = portfolioRepository.findByUserAndStockSymbol(user, request.getSymbol());
+        Optional<Portfolio> portfolioOpt = portfolioRepository.findByUserAndStockSymbol(lockedUser, request.getSymbol());
         if (portfolioOpt.isEmpty()) {
-            return new TradeResponse(false, "You don't own this stock", null, null, null, null, user.getBalance());
+            return new TradeResponse(false, "You don't own this stock", null, null, null, null, lockedUser.getBalance());
         }
 
         Portfolio portfolio = portfolioOpt.get();
@@ -103,7 +111,7 @@ public class TradeService {
         // Check quantity
         if (portfolio.getQuantity() < request.getQuantity()) {
             return new TradeResponse(false, "Insufficient stock quantity. You own " + portfolio.getQuantity() + " shares",
-                    null, null, null, null, user.getBalance());
+                    null, null, null, null, lockedUser.getBalance());
         }
 
         // Get current price
@@ -115,9 +123,9 @@ public class TradeService {
         BigDecimal currentPrice = BigDecimal.valueOf(stock.getMarketPrice());
         BigDecimal totalValue = currentPrice.multiply(new BigDecimal(request.getQuantity()));
 
-        // Add balance
-        user.setBalance(user.getBalance().add(totalValue));
-        userRepository.save(user);
+        // Add balance to locked user
+        lockedUser.setBalance(lockedUser.getBalance().add(totalValue));
+        userRepository.save(lockedUser);
 
         // Update portfolio
         if (portfolio.getQuantity().equals(request.getQuantity())) {
@@ -130,11 +138,11 @@ public class TradeService {
 
         // Save transaction
         Transaction transaction = new Transaction(
-                user, request.getSymbol(), TransactionType.SELL,
+                lockedUser, request.getSymbol(), TransactionType.SELL,
                 request.getQuantity(), currentPrice, totalValue
         );
         transactionRepository.save(transaction);
 
-        return tradeMapper.toTradeResponse(transaction, user.getBalance());
+        return tradeMapper.toTradeResponse(transaction, lockedUser.getBalance());
     }
 }

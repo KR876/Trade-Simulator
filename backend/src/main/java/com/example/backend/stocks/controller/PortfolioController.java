@@ -40,11 +40,7 @@ public class PortfolioController {
             content = @Content(schema = @Schema(ref = "#/components/schemas/ErrorResponse"))
     )
     @GetMapping("")
-    public PortfolioResponse getPortfolio(){
-
-        User user = userRepository.findByUsername("testuser")
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
+    public PortfolioResponse getPortfolio(@AuthenticationPrincipal User user) {
         return portfolioService.getPortfolio(user);
     }
 }

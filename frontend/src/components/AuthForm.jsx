@@ -85,6 +85,8 @@ export default function AuthForm({type}) {
         try {
             await fetchUsers();
             setSuccess(`${type === "signup" ? "Signup" : "Login"} successful!`);
+            navigate ('/Trade');
+
         } catch (err) {
             setServerError(err.message || "Something went wrong. Please try again later!");
         }

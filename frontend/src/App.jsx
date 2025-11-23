@@ -1,5 +1,5 @@
 import Signup from "@/pages/Signup.jsx";
-import {Routes, Route} from "react-router-dom";
+import {Routes, Route, Navigate} from "react-router-dom";
 import Login from "@/pages/Login.jsx";
 import Welcome from "@/pages/Welcome.jsx";
 import Trade from "@/pages/Trade.jsx";
@@ -9,16 +9,77 @@ import Dashboard from "@/pages/Dashboard.jsx";
 
 const queryClient = new QueryClient();
 
+const isAuthenticated = () => {
+    return !!localStorage.getItem('jwt');
+};
+
+
+function ProtectedRoute({ children }) {
+    if (!isAuthenticated()) {
+        return <Navigate to="/login" replace />;
+    }
+    return children;
+}
+
+function PublicRoute({ children }) {
+    if (isAuthenticated()) {
+        return <Navigate to="/Trade" replace />;
+    }
+    return children;
+}
+
 function App() {
     return (
         <QueryClientProvider client={queryClient}>
             <Routes>
-                <Route path="/" element={<Welcome/>}/>
-                <Route path="/login" element={<Login/>}/>
-                <Route path="/signup" element={<Signup/>}/>
-                <Route path="/trade" element={<Trade/>}/>
-                <Route path="/portfolio" element={<Portfolio/>}/>
-                <Route path="/dashboard" element={<Dashboard/>}/>
+                <Route
+                    path="/"
+                    element={
+                        <PublicRoute>
+                            <Welcome/>
+                        </PublicRoute>
+                    }
+                />
+                <Route
+                    path="/login"
+                    element={
+                        <PublicRoute>
+                            <Login/>
+                        </PublicRoute>
+                    }
+                />
+                <Route
+                    path="/signup"
+                    element={
+                        <PublicRoute>
+                            <Signup/>
+                        </PublicRoute>
+                    }
+                />
+                <Route
+                    path="/Trade"
+                    element={
+                        <ProtectedRoute>
+                            <Trade/>
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/Portfolio"
+                    element={
+                        <ProtectedRoute>
+                            <Portfolio/>
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/Dashboard"
+                    element={
+                        <ProtectedRoute>
+                            <Dashboard/>
+                        </ProtectedRoute>
+                    }
+                />
             </Routes>
         </QueryClientProvider>
     );

@@ -13,6 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import {apiFetch} from "../lib/api.js";
 
 export function TradingPanel({ selectedStock }) {
   const [loading, setLoading] = useState(false);
@@ -20,6 +21,20 @@ export function TradingPanel({ selectedStock }) {
     const [quantity, setQuantity] = useState(1);
     const [tradeLoading, setTradeLoading] = useState(false);
     const [tradeMessage, setTradeMessage] = useState(null);
+    const [balance, setBalance] = useState(null);
+
+    useEffect(() => {
+        async function fetchBalance() {
+            try {
+                const response = await apiFetch('/api/portfolio');
+                const data = await response.json();
+                setBalance(data.cash);
+            } catch (error) {
+                console.error('Error fetching balance:', error);
+            }
+        }
+        fetchBalance();
+    }, []);
 
     useEffect(() => {
     async function fetchStockDetails() {
@@ -69,7 +84,7 @@ export function TradingPanel({ selectedStock }) {
             setTradeLoading(true);
             setTradeMessage(null);
 
-            const response = await fetch(`/api/trade/${type}`, {
+            const response = await apiFetch(`/api/trade/${type}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -88,6 +103,10 @@ export function TradingPanel({ selectedStock }) {
                     text: data.message,
                 });
                 setQuantity(1);
+
+                const portfolioResponse = await apiFetch('/api/portfolio');
+                const portfolioData = await portfolioResponse.json();
+                setBalance(portfolioData.cash);
             } else {
                 setTradeMessage({
                     type: 'error',
@@ -232,9 +251,16 @@ export function TradingPanel({ selectedStock }) {
               </ResponsiveContainer>
             </div>
               <div className="border-t border-border pt-6">
-                  <h3 className="text-lg font-semibold text-card-foreground mb-4">
-                      Trade
-                  </h3>
+                  <div className="flex justify-between items-center mb-4">
+                      <h3 className="text-lg font-semibold text-card-foreground">
+                          Trade
+                      </h3>
+                      {(balance !== null) && (
+                          <p className="text-sm text-muted-foreground">
+                              Cash: <span className="font-semibold text-foreground">${balance.toFixed(2)}</span>
+                          </p>
+                      )}
+                  </div>
                   <div className="space-y-4">
                       <div className="space-y-2">
                           <Label htmlFor="quantity" className="text-foreground">
