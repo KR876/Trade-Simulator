@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Portfolio from "@/pages/Portfolio.jsx";
 import Dashboard from "@/pages/Dashboard.jsx";
 import Leaderboards from "@/pages/Leaderboards.jsx";
+import TransactionHistory from "./pages/TransactionHistory.jsx";
 
 const queryClient = new QueryClient();
 
@@ -62,6 +63,14 @@ function App() {
                     element={
                         <ProtectedRoute>
                             <Trade/>
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/transactions"
+                    element={
+                        <ProtectedRoute>
+                            <TransactionHistory/>
                         </ProtectedRoute>
                     }
                 />
