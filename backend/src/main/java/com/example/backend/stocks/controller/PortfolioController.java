@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -59,11 +60,7 @@ public class PortfolioController {
             content = @Content(schema = @Schema(ref = "#/components/schemas/ErrorResponse"))
     )
     @GetMapping("/history")
-    public PortfolioHistoryResponse getPortfolioHistory() {
-
-        User user = userRepository.findByUsername("testuser")
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
+    public PortfolioHistoryResponse getPortfolioHistory(@AuthenticationPrincipal User user) {
         return portfolioService.getPortfolioHistory(user);
     }
 }
