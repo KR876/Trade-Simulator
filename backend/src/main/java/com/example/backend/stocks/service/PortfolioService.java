@@ -6,6 +6,7 @@ import com.example.backend.finance.FinanceDataSource;
 import com.example.backend.finance.dto.StockInfoExtended;
 import com.example.backend.finance.dto.StockInfoSimple;
 import com.example.backend.stocks.dto.Holding;
+import com.example.backend.stocks.dto.PortfolioHistoryResponse;
 import com.example.backend.stocks.dto.PortfolioResponse;
 import com.example.backend.stocks.mapper.PortfolioMapper;
 import com.example.backend.stocks.model.Portfolio;
@@ -94,6 +95,22 @@ public class PortfolioService {
                 portfolioReturnPercent.setScale(2, RoundingMode.HALF_UP),
                 investmentReturnPercent.setScale(2, RoundingMode.HALF_UP)
         );
+    }
+
+    public PortfolioHistoryResponse getPortfolioHistory(User user) {
+        LocalDate thirtyOneDaysAgo = LocalDate.now(ZoneOffset.UTC).minusDays(31);
+        LocalDate yesterday = LocalDate.now(ZoneOffset.UTC).minusDays(1);
+        List<PortfolioValueHistory> historyEntries =
+                portfolioValueHistoryRepository.findByUserAndDateRange(user, thirtyOneDaysAgo, yesterday);
+
+        List<LocalDate> dates = new ArrayList<>();
+        List<BigDecimal> values = new ArrayList<>();
+        for (PortfolioValueHistory entry : historyEntries) {
+            dates.add(entry.getDate());
+            values.add(entry.getValue());
+        }
+
+        return new PortfolioHistoryResponse(dates, values);
     }
 
     @Scheduled(cron = "0 0 23 * * *", zone = "UTC")
