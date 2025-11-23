@@ -1,0 +1,4 @@
+include:
+  - local: 'ci/frontend.yml'
+  - local: 'ci/backend.yml'
+
