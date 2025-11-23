@@ -104,9 +104,7 @@ export function TradingPanel({ selectedStock }) {
                 });
                 setQuantity(1);
 
-                const portfolioResponse = await apiFetch('/api/portfolio');
-                const portfolioData = await portfolioResponse.json();
-                setBalance(portfolioData.cash);
+                setBalance(data.newBalance);
             } else {
                 setTradeMessage({
                     type: 'error',
