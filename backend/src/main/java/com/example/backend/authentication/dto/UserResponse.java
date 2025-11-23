@@ -8,23 +8,23 @@ import java.math.BigDecimal;
 
 @Data
 @AllArgsConstructor
-@Schema(description = "Response containing authenticated user's information")
+@Schema(description = "Response containing user information")
 public class UserResponse {
     @Schema(
             description = "Unique identifier of the user",
-            example = "1"
+            example = "123"
     )
     private Long id;
 
     @Schema(
-            description = "Username of the authenticated user",
-            example = "trader_john"
+            description = "Username of the user",
+            example = "john_doe"
     )
     private String username;
 
     @Schema(
-            description = "Current cash balance of the user",
-            example = "10000.00"
+            description = "Cash balance of the user's account",
+            example = "1500.75"
     )
     private BigDecimal balance;
 }
