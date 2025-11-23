@@ -23,7 +23,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                                 .requestMatchers("/api/auth/**").permitAll()
                                 .requestMatchers("/api/public/**").permitAll()
-                                .anyRequest().authenticated()
+                                .requestMatchers("/api/**").authenticated()
+                                .anyRequest().permitAll()
                         ).addFilterBefore(jwtRequestFilterFilter, UsernamePasswordAuthenticationFilter.class);
                 return http.build();
     }
