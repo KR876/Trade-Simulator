@@ -5,10 +5,7 @@ import com.example.backend.stocks.dto.LeaderboardType;
 import com.example.backend.stocks.service.LeaderboardService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
@@ -19,7 +16,9 @@ public class LeaderboardController {
     private final LeaderboardService leaderboardService;
 
     @GetMapping("/{type}")
-    public LeaderboardResponse getLeaderboard(@PathVariable("type") String typeStr) {
+    public LeaderboardResponse getLeaderboard(@PathVariable("type") String typeStr,
+                                              @RequestParam(value = "page", required = false) Integer pageParam,
+                                              @RequestParam(value = "limit", required = false) Integer limitParam) {
         LeaderboardType type = switch (typeStr.toLowerCase()) {
             case "change-1d" -> LeaderboardType.CHANGE_1D;
             case "change-7d" -> LeaderboardType.CHANGE_7D;
@@ -28,6 +27,13 @@ public class LeaderboardController {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown leaderboard type: " + typeStr);
         };
 
-        return new LeaderboardResponse(leaderboardService.getLeaderboard(type));
+        int page = (pageParam != null) ? pageParam : 1;
+        int limit = (limitParam != null) ? limitParam : 100;
+
+        try {
+            return leaderboardService.getLeaderboard(type, limit, page);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
     }
 }
