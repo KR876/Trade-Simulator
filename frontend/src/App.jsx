@@ -3,9 +3,10 @@ import {Routes, Route, Navigate} from "react-router-dom";
 import Login from "@/pages/Login.jsx";
 import Welcome from "@/pages/Welcome.jsx";
 import Trade from "@/pages/Trade.jsx";
-import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Portfolio from "@/pages/Portfolio.jsx";
 import Dashboard from "@/pages/Dashboard.jsx";
+import Leaderboards from "@/pages/Leaderboards.jsx";
 
 const queryClient = new QueryClient();
 
@@ -77,6 +78,14 @@ function App() {
                     element={
                         <ProtectedRoute>
                             <Dashboard/>
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/Leaderboards"
+                    element={
+                        <ProtectedRoute>
+                            <Leaderboards/>
                         </ProtectedRoute>
                     }
                 />
