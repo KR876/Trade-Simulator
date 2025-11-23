@@ -26,9 +26,9 @@ export function TradingPanel({ selectedStock }) {
     useEffect(() => {
         async function fetchBalance() {
             try {
-                const response = await apiFetch('/api/portfolio');
+                const response = await apiFetch('/api/user/me');
                 const data = await response.json();
-                setBalance(data.cash);
+                setBalance(data.balance);
             } catch (error) {
                 console.error('Error fetching balance:', error);
             }

@@ -1,12 +1,10 @@
 import {useQuery} from "@tanstack/react-query";
+import {apiFetch} from "@/lib/api.js";  // Add this import
 
 const fetchPortfolio = async () => {
-    const res = await fetch("api/portfolio", {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    })
+    const res = await apiFetch("/api/portfolio", {
+        method: "GET",
+    });
     if (!res.ok) throw new Error("Failed to fetch portfolio");
     return res.json();
 }
