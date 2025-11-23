@@ -3,6 +3,7 @@ package com.example.backend.stocks.service;
 import com.example.backend.authentication.model.User;
 import com.example.backend.authentication.repository.UserRepository;
 import com.example.backend.stocks.dto.LeaderboardEntry;
+import com.example.backend.stocks.dto.LeaderboardResponse;
 import com.example.backend.stocks.dto.LeaderboardType;
 import com.example.backend.stocks.model.LeaderboardData;
 import com.example.backend.stocks.model.PortfolioValueHistory;
@@ -10,6 +11,8 @@ import com.example.backend.stocks.repository.LeaderboardDataRepository;
 import com.example.backend.stocks.repository.PortfolioValueHistoryRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -17,10 +20,10 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -29,14 +32,24 @@ public class LeaderboardService {
     private final PortfolioValueHistoryRepository portfolioValueHistoryRepository;
     private final LeaderboardDataRepository leaderboardDataRepository;
 
-    public List<LeaderboardEntry> getLeaderboard(LeaderboardType leaderboardType) {
-        List<LeaderboardData> leaderboardData = switch (leaderboardType) {
-            case LeaderboardType.CHANGE_1D -> leaderboardDataRepository.findAllOrderByChange1dDesc();
-            case LeaderboardType.CHANGE_7D -> leaderboardDataRepository.findAllOrderByChange7dDesc();
-            case LeaderboardType.CHANGE_30D -> leaderboardDataRepository.findAllOrderByChange30dDesc();
+    public LeaderboardResponse getLeaderboard(LeaderboardType leaderboardType, int pageSize, int pageNumber) {
+        if (pageSize <= 0 || pageNumber <= 0) {
+            throw new IllegalArgumentException("Invalid page size or page number");
+        }
+        if (pageSize > 100) {
+            throw new IllegalArgumentException("Page size too large");
+        }
+
+        Pageable pageable = Pageable.ofSize(pageSize).withPage(pageNumber - 1);
+        Page<LeaderboardData> leaderboardData = switch (leaderboardType) {
+            case LeaderboardType.CHANGE_1D -> leaderboardDataRepository.findAllOrderByChange1dDesc(pageable);
+            case LeaderboardType.CHANGE_7D -> leaderboardDataRepository.findAllOrderByChange7dDesc(pageable);
+            case LeaderboardType.CHANGE_30D -> leaderboardDataRepository.findAllOrderByChange30dDesc(pageable);
         };
 
-        return leaderboardData.stream().map(data -> {
+        List<LeaderboardEntry> entries = new ArrayList<>(leaderboardData.getSize());
+        int rank = (pageNumber - 1) * pageSize + 1;
+        for (LeaderboardData data : leaderboardData.getContent()) {
             BigDecimal change = switch (leaderboardType) {
                 case LeaderboardType.CHANGE_1D -> data.getChange1d();
                 case LeaderboardType.CHANGE_7D -> data.getChange7d();
@@ -45,8 +58,15 @@ public class LeaderboardService {
             if (change == null) {
                 return null;
             }
-            return new LeaderboardEntry(data.getUser().getUsername(), change.doubleValue());
-        }).filter(Objects::nonNull).toList();
+            entries.add(new LeaderboardEntry(rank, data.getUser().getUsername(), change.doubleValue()));
+            rank++;
+        }
+
+        LeaderboardResponse response = new LeaderboardResponse();
+        response.setTotalPages(leaderboardData.getTotalPages());
+        response.setTotalEntries(leaderboardData.getTotalElements());
+        response.setEntries(entries);
+        return response;
     }
 
     @Transactional
