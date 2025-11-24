@@ -41,6 +41,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(Arrays.asList(
                 "http://localhost:5173",
+                "http://stocksimulator.zapto.org",
                 "https://stocksimulator.zapto.org"
         ));
         configuration.setAllowedMethods(List.of("*"));
