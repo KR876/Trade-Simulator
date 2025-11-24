@@ -101,7 +101,7 @@ export default function TransactionHistory() {
                                         ${transaction.pricePerShare.toFixed(2)}
                                     </TableCell>
                                     <TableCell className="text-right font-semibold">
-                                        ${transaction.totalValue.toFixed(2)}
+                                        ${transaction.totalAmount.toFixed(2)}
                                     </TableCell>
                                 </TableRow>
                             ))}
