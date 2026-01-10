@@ -8,6 +8,7 @@ import Portfolio from "@/pages/Portfolio.jsx";
 import Dashboard from "@/pages/Dashboard.jsx";
 import Leaderboards from "@/pages/Leaderboards.jsx";
 import TransactionHistory from "./pages/TransactionHistory.jsx";
+import PropTypes from "prop-types";
 
 const queryClient = new QueryClient();
 
@@ -23,12 +24,20 @@ function ProtectedRoute({ children }) {
     return children;
 }
 
+ProtectedRoute.propTypes = {
+    children: PropTypes.node.isRequired
+};
+
 function PublicRoute({ children }) {
     if (isAuthenticated()) {
         return <Navigate to="/Trade" replace />;
     }
     return children;
 }
+
+PublicRoute.propTypes = {
+    children: PropTypes.node.isRequired
+};
 
 function App() {
     return (
