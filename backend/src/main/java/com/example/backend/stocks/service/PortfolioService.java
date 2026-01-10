@@ -92,8 +92,8 @@ public class PortfolioService {
                 currentInvestmentValue.setScale(2, RoundingMode.HALF_UP),
                 currentValue.setScale(2, RoundingMode.HALF_UP),
                 totalInvested.setScale(2, RoundingMode.HALF_UP),
-                portfolioReturnPercent.setScale(2, RoundingMode.HALF_UP),
-                investmentReturnPercent.setScale(2, RoundingMode.HALF_UP)
+                investmentReturnPercent.setScale(2, RoundingMode.HALF_UP),
+                portfolioReturnPercent.setScale(2, RoundingMode.HALF_UP)
         );
     }
 
