@@ -1,5 +1,6 @@
 package com.example.backend.finance.yfinance;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.util.List;
@@ -10,7 +11,10 @@ public class YFHistoryData {
 
     @Data
     public static class Result {
-        public String Datetime;
-        public Float Close;
+        @JsonProperty("Datetime")
+        private String datetime;
+
+        @JsonProperty("Close")
+        private Float close;
     }
 }

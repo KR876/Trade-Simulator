@@ -124,15 +124,13 @@ public class PortfolioService {
 
         for (Portfolio portfolio : portfolios) {
             String symbol = portfolio.getStockSymbol();
-            if (!stockPriceCache.containsKey(symbol)) {
+            BigDecimal currentPrice = stockPriceCache.computeIfAbsent(symbol, k -> {
                 StockInfoSimple stock = financeDataSource.getStockInfo(symbol);
-                BigDecimal currentPrice = BigDecimal.valueOf(stock.getMarketPrice())
+                return BigDecimal.valueOf(stock.getMarketPrice())
                         .setScale(2, RoundingMode.HALF_UP);
-                stockPriceCache.put(symbol, currentPrice);
-            }
+            });
 
             Long userId = portfolio.getUserId();
-            BigDecimal currentPrice = stockPriceCache.get(portfolio.getStockSymbol());
             BigDecimal holdingValue = currentPrice.multiply(BigDecimal.valueOf(portfolio.getQuantity()));
 
             BigDecimal totalValue = userPortfolioValues.getOrDefault(userId, BigDecimal.ZERO);

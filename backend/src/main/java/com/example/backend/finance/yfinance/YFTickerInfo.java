@@ -4,16 +4,16 @@ import lombok.Data;
 
 @Data
 public class YFTickerInfo {
-    public Info info;
+    private Info info;
 
     @Data
     public static class Info {
-        public String symbol;
-        public String shortName;
-        public Float regularMarketChange;
-        public Float regularMarketChangePercent;
-        public Float regularMarketPrice;
-        public String sector;
-        public String country;
+        private String symbol;
+        private String shortName;
+        private Float regularMarketChange;
+        private Float regularMarketChangePercent;
+        private Float regularMarketPrice;
+        private String sector;
+        private String country;
     }
 }

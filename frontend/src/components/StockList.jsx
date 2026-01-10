@@ -1,10 +1,16 @@
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
 import {Input} from "@/components/ui/input";
 import {Search, Star, TrendingDown, TrendingUp} from "lucide-react";
+import PropTypes from "prop-types";
 import {useEffect, useMemo, useState} from "react";
 import {Button} from "@/components/ui/button.jsx";
 import {useWatchlist} from "@/hooks/useWatchlist.js";
 import {Spinner} from "@/components/ui/spinner.jsx";
+
+StockList.propTypes = {
+  onSelectStock: PropTypes.func.isRequired,
+  selectedStock: PropTypes.string,
+};
 
 export function StockList({onSelectStock, selectedStock}) {
     const [activeSearchTerm, setActiveSearchTerm] = useState("");

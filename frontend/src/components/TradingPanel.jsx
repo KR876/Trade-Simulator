@@ -13,30 +13,222 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import {apiFetch} from "../lib/api.js";
+import { apiFetch } from "../lib/api.js";
+import PropTypes from "prop-types";
+
+StockChart.propTypes = {
+  stock: PropTypes.object.isRequired,
+};
+
+function StockChart({ stock }) {
+  const isPositive = stock.info.changePercent >= 0;
+
+  const chartData = () => {
+    if (!stock?.history) return [];
+    const pointCount = stock.history.timestamps.length;
+    const data = [];
+    for (let i = 0; i < pointCount; i++) {
+      data.push({
+        time: new Date(stock.history.timestamps[i]),
+        price: stock.history.closePrices[i],
+      });
+    }
+    return data;
+  };
+
+  return (
+    <div className="h-[150px] w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={chartData()}>
+          <defs>
+            <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
+              <stop
+                offset="5%"
+                stopColor={isPositive ? "var(--chart-2)" : "var(--chart-1)"}
+                stopOpacity={0.3}
+              />
+              <stop
+                offset="95%"
+                stopColor={isPositive ? "var(--chart-2)" : "var(--chart-1)"}
+                stopOpacity={0}
+              />
+            </linearGradient>
+          </defs>
+          <XAxis
+            dataKey="time"
+            stroke="var(--muted-foreground)"
+            fontSize={10}
+            tickLine={false}
+            axisLine={false}
+            interval={9}
+            tickFormatter={(date) => date.toLocaleDateString("en-US")}
+          />
+          <YAxis
+            stroke="var(--muted-foreground)"
+            fontSize={10}
+            tickLine={false}
+            axisLine={false}
+            domain={["dataMin", "dataMax"]}
+            tickFormatter={(value) => `$${value.toFixed(0)}`}
+          />
+          <Tooltip
+            contentStyle={{
+              backgroundColor: "var(--card)",
+              border: "1px solid var(--border)",
+              borderRadius: "8px",
+              color: "var(--card-foreground)",
+            }}
+            labelFormatter={(date) => date.toLocaleString("en-US")}
+            formatter={(value) => [`$${value.toFixed(2)}`, "Price"]}
+          />
+          <Area
+            type="monotone"
+            dataKey="price"
+            stroke={isPositive ? "var(--chart-2)" : "var(--chart-1)"}
+            strokeWidth={2}
+            fillOpacity={1}
+            fill="url(#colorPrice)"
+          />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+TradeForm.propTypes = {
+  selectedStock: PropTypes.string.isRequired,
+  stock: PropTypes.object.isRequired,
+  onBalanceUpdate: PropTypes.func,
+};
+
+function TradeForm({ selectedStock, stock, onBalanceUpdate }) {
+  const [quantity, setQuantity] = useState(1);
+  const [tradeLoading, setTradeLoading] = useState(false);
+  const [tradeMessage, setTradeMessage] = useState(null);
+
+  const handleTrade = async (type) => {
+    if (quantity <= 0) {
+      setTradeMessage({ type: "error", text: "Quantity must be positive" });
+      return;
+    }
+
+    try {
+      setTradeLoading(true);
+      setTradeMessage(null);
+
+      const response = await apiFetch(`/api/trade/${type}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          symbol: selectedStock,
+          quantity: Number.parseInt(quantity),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        setTradeMessage({
+          type: "success",
+          text: data.message,
+        });
+        setQuantity(1);
+
+        onBalanceUpdate?.(data.newBalance);
+      } else {
+        setTradeMessage({
+          type: "error",
+          text: data.message || "Trade failed",
+        });
+      }
+    } catch (error) {
+      console.error("Trade error:", error);
+      setTradeMessage({
+        type: "error",
+        text: "Failed to execute trade",
+      });
+    } finally {
+      setTradeLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="quantity" className="text-foreground">
+          Quantity
+        </Label>
+        <Input
+          id="quantity"
+          type="number"
+          min="1"
+          value={quantity}
+          onChange={(e) => setQuantity(e.target.value)}
+          className="bg-background text-foreground"
+          disabled={tradeLoading}
+        />
+        <p className="text-sm text-muted-foreground">
+          Total: ${(stock.info.marketPrice * quantity).toFixed(2)}
+        </p>
+      </div>
+
+      {tradeMessage && (
+        <div
+          className={`p-3 rounded-lg text-sm ${
+            tradeMessage.type === "success"
+              ? "bg-chart-2/10 text-chart-2 border border-chart-2/20"
+              : "bg-chart-1/10 text-chart-1 border border-chart-1/20"
+          }`}
+        >
+          {tradeMessage.text}
+        </div>
+      )}
+      <div className="grid grid-cols-2 gap-3">
+        <Button
+          onClick={() => handleTrade("buy")}
+          disabled={tradeLoading}
+          className="bg-chart-2 hover:bg-chart-2/90 text-white"
+        >
+          {tradeLoading ? "Processing..." : "Buy"}
+        </Button>
+        <Button
+          onClick={() => handleTrade("sell")}
+          disabled={tradeLoading}
+          variant="destructive"
+          className="bg-chart-1 hover:bg-chart-1/90 text-white"
+        >
+          {tradeLoading ? "Processing..." : "Sell"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+TradingPanel.propTypes = {
+  selectedStock: PropTypes.string,
+};
 
 export function TradingPanel({ selectedStock }) {
   const [loading, setLoading] = useState(false);
   const [stock, setStock] = useState(null);
-    const [quantity, setQuantity] = useState(1);
-    const [tradeLoading, setTradeLoading] = useState(false);
-    const [tradeMessage, setTradeMessage] = useState(null);
-    const [balance, setBalance] = useState(null);
+  const [balance, setBalance] = useState(null);
 
-    useEffect(() => {
-        async function fetchBalance() {
-            try {
-                const response = await apiFetch('/api/user/me');
-                const data = await response.json();
-                setBalance(data.balance);
-            } catch (error) {
-                console.error('Error fetching balance:', error);
-            }
-        }
-        fetchBalance();
-    }, []);
+  useEffect(() => {
+    async function fetchBalance() {
+      try {
+        const response = await apiFetch("/api/user/me");
+        const data = await response.json();
+        setBalance(data.balance);
+      } catch (error) {
+        console.error("Error fetching balance:", error);
+      }
+    }
+    fetchBalance();
+  }, []);
 
-    useEffect(() => {
+  useEffect(() => {
     async function fetchStockDetails() {
       if (!selectedStock) {
         setStock(null);
@@ -60,67 +252,6 @@ export function TradingPanel({ selectedStock }) {
 
     fetchStockDetails();
   }, [selectedStock]);
-
-  const chartData = () => {
-    if (!stock || !stock.history) return [];
-    const pointCount = stock.history.timestamps.length;
-    const data = [];
-    for (let i = 0; i < pointCount; i++) {
-      data.push({
-        time: new Date(stock.history.timestamps[i]),
-        price: stock.history.closePrices[i],
-      });
-    }
-    return data;
-  };
-
-    const handleTrade = async (type) => {
-        if (quantity <= 0) {
-            setTradeMessage({ type: 'error', text: 'Quantity must be positive' });
-            return;
-        }
-
-        try {
-            setTradeLoading(true);
-            setTradeMessage(null);
-
-            const response = await apiFetch(`/api/trade/${type}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    symbol: selectedStock,
-                    quantity: parseInt(quantity),
-                }),
-            });
-
-            const data = await response.json();
-
-            if (response.ok && data.success) {
-                setTradeMessage({
-                    type: 'success',
-                    text: data.message,
-                });
-                setQuantity(1);
-
-                setBalance(data.newBalance);
-            } else {
-                setTradeMessage({
-                    type: 'error',
-                    text: data.message || 'Trade failed',
-                });
-            }
-        } catch (error) {
-            console.error('Trade error:', error);
-            setTradeMessage({
-                type: 'error',
-                text: 'Failed to execute trade',
-            });
-        } finally {
-            setTradeLoading(false);
-        }
-    };
 
   if (!selectedStock || !stock) {
     return (
@@ -189,125 +320,27 @@ export function TradingPanel({ selectedStock }) {
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="h-[150px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData()}>
-                  <defs>
-                    <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
-                      <stop
-                        offset="5%"
-                        stopColor={
-                          isPositive ? "var(--chart-2)" : "var(--chart-1)"
-                        }
-                        stopOpacity={0.3}
-                      />
-                      <stop
-                        offset="95%"
-                        stopColor={
-                          isPositive ? "var(--chart-2)" : "var(--chart-1)"
-                        }
-                        stopOpacity={0}
-                      />
-                    </linearGradient>
-                  </defs>
-                  <XAxis
-                    dataKey="time"
-                    stroke="var(--muted-foreground)"
-                    fontSize={10}
-                    tickLine={false}
-                    axisLine={false}
-                    interval={9}
-                    tickFormatter={(date) => date.toLocaleDateString("en-US")}
-                  />
-                  <YAxis
-                    stroke="var(--muted-foreground)"
-                    fontSize={10}
-                    tickLine={false}
-                    axisLine={false}
-                    domain={["dataMin", "dataMax"]}
-                    tickFormatter={(value) => `$${value.toFixed(0)}`}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "var(--card)",
-                      border: "1px solid var(--border)",
-                      borderRadius: "8px",
-                      color: "var(--card-foreground)",
-                    }}
-                    labelFormatter={(date) => date.toLocaleString("en-US")}
-                    formatter={(value) => [`$${value.toFixed(2)}`, "Price"]}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="price"
-                    stroke={isPositive ? "var(--chart-2)" : "var(--chart-1)"}
-                    strokeWidth={2}
-                    fillOpacity={1}
-                    fill="url(#colorPrice)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-              <div className="border-t border-border pt-6">
-                  <div className="flex justify-between items-center mb-4">
-                      <h3 className="text-lg font-semibold text-card-foreground">
-                          Trade
-                      </h3>
-                      {(balance !== null) && (
-                          <p className="text-sm text-muted-foreground">
-                              Cash: <span className="font-semibold text-foreground">${balance.toFixed(2)}</span>
-                          </p>
-                      )}
-                  </div>
-                  <div className="space-y-4">
-                      <div className="space-y-2">
-                          <Label htmlFor="quantity" className="text-foreground">
-                              Quantity
-                          </Label>
-                          <Input
-                              id="quantity"
-                              type="number"
-                              min="1"
-                              value={quantity}
-                              onChange={(e) => setQuantity(e.target.value)}
-                              className="bg-background text-foreground"
-                              disabled={tradeLoading}
-                          />
-                          <p className="text-sm text-muted-foreground">
-                              Total: ${(stock.info.marketPrice * quantity).toFixed(2)}
-                          </p>
-                      </div>
-
-                      {tradeMessage && (
-                          <div
-                              className={`p-3 rounded-lg text-sm ${
-                                  tradeMessage.type === 'success'
-                                      ? 'bg-chart-2/10 text-chart-2 border border-chart-2/20'
-                                      : 'bg-chart-1/10 text-chart-1 border border-chart-1/20'
-                              }`}
-                          >
-                              {tradeMessage.text}
-                          </div>
-                      )}
-                      <div className="grid grid-cols-2 gap-3">
-                          <Button
-                              onClick={() => handleTrade('buy')}
-                              disabled={tradeLoading}
-                              className="bg-chart-2 hover:bg-chart-2/90 text-white"
-                          >
-                              {tradeLoading ? 'Processing...' : 'Buy'}
-                          </Button>
-                          <Button
-                              onClick={() => handleTrade('sell')}
-                              disabled={tradeLoading}
-                              variant="destructive"
-                              className="bg-chart-1 hover:bg-chart-1/90 text-white"
-                          >
-                              {tradeLoading ? 'Processing...' : 'Sell'}
-                          </Button>
-                      </div>
-                  </div>
+            <StockChart stock={stock} />
+            <div className="border-t border-border pt-6">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-semibold text-card-foreground">
+                  Trade
+                </h3>
+                {balance !== null && (
+                  <p className="text-sm text-muted-foreground">
+                    Cash:{" "}
+                    <span className="font-semibold text-foreground">
+                      ${balance.toFixed(2)}
+                    </span>
+                  </p>
+                )}
               </div>
+              <TradeForm
+                stock={stock}
+                selectedStock={selectedStock}
+                onBalanceUpdate={setBalance}
+              />
+            </div>
           </CardContent>
         </>
       )}

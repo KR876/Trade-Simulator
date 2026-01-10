@@ -1,10 +1,7 @@
-import { useState } from 'react';
 import { TrendingUp, DollarSign, BarChart3, Award, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom'
 
 function Welcome() {
-    const [hoveredFeature, setHoveredFeature] = useState(null);
-
     const features = [
         {
             icon: <TrendingUp className="w-8 h-8" />,
@@ -27,6 +24,21 @@ function Welcome() {
             description: "Learn investing strategies without risking real money"
         }
     ];
+
+    const bars = [
+  { id: 0, height: 40 },
+  { id: 1, height: 65 },
+  { id: 2, height: 45 },
+  { id: 3, height: 80 },
+  { id: 4, height: 60 },
+  { id: 5, height: 95 },
+  { id: 6, height: 70 },
+  { id: 7, height: 85 },
+  { id: 8, height: 75 },
+  { id: 9, height: 100 },
+  { id: 10, height: 90 },
+  { id: 11, height: 110 }
+    ]
 
 
     return (
@@ -60,7 +72,7 @@ function Welcome() {
                             </span>
                         </div>
                         <h1 className="text-5xl md:text-6xl font-bold text-white leading-tight">
-                            Master the Art of
+                            Master the Art of{' '}
                             <span className="block text-blue-500">
                                 Smart Investing
                             </span>
@@ -109,11 +121,11 @@ function Welcome() {
                                     </div>
                                 </div>
                                 <div className="flex items-end space-x-2 h-48">
-                                    {[40, 65, 45, 80, 60, 95, 70, 85, 75, 100, 90, 110].map((height, i) => (
+                                    {bars.map((bar) => (
                                         <div
-                                            key={i}
+                                            key={bar.id}
                                             className="flex-1 bg-gradient-to-t from-blue-600 to-blue-400 rounded-t-lg transition-all duration-500 hover:from-blue-500 hover:to-blue-300"
-                                            style={{ height: `${height}%` }}
+                                            style={{ height: `${bar.height}%` }}
                                         ></div>
                                     ))}
                                 </div>
@@ -127,8 +139,8 @@ function Welcome() {
                                             This is just mock data, should probably show the stocks
                                             that have the biggest change(either up or down)that day
                                         */
-                                    ].map((stock, i) => (
-                                        <div key={i} className="flex justify-between items-center p-3 bg-zinc-800 rounded-lg">
+                                    ].map((stock) => (
+                                        <div key={stock.symbol} className="flex justify-between items-center p-3 bg-zinc-800 rounded-lg">
                                             <span className="text-white font-medium">{stock.symbol}</span>
                                             <span className={`font-semibold ${stock.positive ? 'text-green-500' : 'text-red-500'}`}>
                                                 {stock.change}
@@ -152,20 +164,10 @@ function Welcome() {
                     <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                         {features.map((feature, index) => (
                             <div
-                                key={index}
-                                onMouseEnter={() => setHoveredFeature(index)}
-                                onMouseLeave={() => setHoveredFeature(null)}
-                                className={`p-6 rounded-2xl border transition-all duration-300 cursor-pointer ${
-                                    hoveredFeature === index
-                                        ? 'bg-zinc-900 border-blue-500 scale-105 shadow-2xl shadow-blue-500/10'
-                                        : 'bg-zinc-900 border-zinc-800 hover:border-zinc-700'
-                                }`}
+                                key={feature.title}
+                                className="group p-6 rounded-2xl border transition-all duration-300 cursor-pointer bg-zinc-900 border-zinc-800 hover:border-blue-500 hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/10"
                             >
-                                <div className={`w-16 h-16 rounded-xl flex items-center justify-center mb-4 transition-colors ${
-                                    hoveredFeature === index
-                                        ? 'bg-blue-600 text-white'
-                                        : 'bg-zinc-800 text-blue-500'
-                                }`}>
+                                <div className="w-16 h-16 rounded-xl flex items-center justify-center mb-4 transition-colors bg-zinc-800 text-blue-500 group-hover:bg-blue-600 group-hover:text-white">
                                     {feature.icon}
                                 </div>
                                 <h3 className="text-xl font-bold text-white mb-2">{feature.title}</h3>
