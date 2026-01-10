@@ -6,14 +6,14 @@ import java.util.List;
 
 @Data
 public class YFPopularData {
-    public List<Quote> quotes;
+    private List<Quote> quotes;
 
     @Data
     public static class Quote {
-        public String symbol;
-        public String shortName;
-        public Float regularMarketChange;
-        public Float regularMarketChangePercent;
-        public Float regularMarketPrice;
+        private String symbol;
+        private String shortName;
+        private Float regularMarketChange;
+        private Float regularMarketChangePercent;
+        private Float regularMarketPrice;
     }
 }
