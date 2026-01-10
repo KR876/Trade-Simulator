@@ -5,6 +5,11 @@ import {Input} from "@/components/ui/input.jsx";
 import {Button} from "@/components/ui/button.jsx";
 import {Eye, EyeOff} from "lucide-react";
 import {Link, useNavigate} from "react-router-dom";
+import PropTypes from "prop-types";
+
+AuthForm.propTypes = {
+    type: PropTypes.oneOf(['login', 'signup']).isRequired,
+}
 
 export default function AuthForm({type}) {
     const [values, setValues] = useState({
@@ -55,12 +60,7 @@ export default function AuthForm({type}) {
                 })
             });
 
-            let data = {}
-            try {
-               data = await response.json();
-            } catch (err){
-                throw new Error();
-            }
+            const data = await response.json();
 
             if (!response.ok) {
                 throw new Error(data.message);

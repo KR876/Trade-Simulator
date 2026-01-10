@@ -17,6 +17,14 @@ export default function TransactionHistory() {
         queryFn: fetchTransactionHistory,
     });
 
+    const skeleton = (n) => {
+        const array = [];
+        for (let i = 0; i < n; i++) {
+            array.push(i);
+        }
+        return array;
+    }
+
     return (
         <div className="container mx-auto px-4 py-8">
             <div className="space-y-6 mb-6">
@@ -47,9 +55,9 @@ export default function TransactionHistory() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {isLoading && Array(5).fill().map((_, i) => (
+                            {isLoading && skeleton(5).map((i) => (
                                 <TableRow key={i}>
-                                    {Array(6).fill().map((_, j) => (
+                                    {skeleton(6).map((j) => (
                                         <TableCell key={j}>
                                             <Skeleton className="h-4 w-full" />
                                         </TableCell>
@@ -65,7 +73,7 @@ export default function TransactionHistory() {
                                 </TableRow>
                             )}
 
-                            {transactions && transactions.length === 0 && (
+                            {!transactions?.length && (
                                 <TableRow>
                                     <TableCell colSpan={6} className="text-center py-8">
                                         No transactions yet
@@ -73,7 +81,7 @@ export default function TransactionHistory() {
                                 </TableRow>
                             )}
 
-                            {transactions && transactions.map((transaction) => (
+                            {transactions?.map((transaction) => (
                                 <TableRow key={transaction.id}>
                                     <TableCell>
                                         {new Date(transaction.transactionDate).toLocaleString('en-US', {

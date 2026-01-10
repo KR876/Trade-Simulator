@@ -4,7 +4,6 @@ import com.example.backend.finance.FinanceDataSource;
 import com.example.backend.finance.dto.StockHistory;
 import com.example.backend.finance.dto.StockInfoExtended;
 import com.example.backend.finance.dto.StockInfoSimple;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
@@ -34,10 +33,10 @@ public class YFinanceDataSource implements FinanceDataSource {
 
     private final RestClient restClient;
 
-    @Autowired
-    private YFinanceMapper mapper;
+    private final YFinanceMapper mapper;
 
-    public YFinanceDataSource(@Value("${yfinance.base}") String baseUrl) {
+    public YFinanceDataSource(@Value("${yfinance.base}") String baseUrl, YFinanceMapper mapper) {
+        this.mapper = mapper;
         this.restClient = RestClient.create(baseUrl);
     }
 

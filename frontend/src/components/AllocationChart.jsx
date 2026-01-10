@@ -22,7 +22,7 @@ export default function AllocationChart() {
             const key = holding[groupBy];
             map[key] = (map[key] || 0) + value
         })
-        return Object.entries(map).map(([name, value]) => ({name, value}));
+        return Object.entries(map).map(([name, value], i) => ({id: i, name, value}));
     }
 
     const sectorData = createChartData("sector");
@@ -145,7 +145,7 @@ export default function AllocationChart() {
                                         >
                                             {chartData.map((entry, index) => (
                                                 <Cell
-                                                    key={`cell-${index}`}
+                                                    key={`cell-${entry.id}`}
                                                     fill={colors[index % colors.length]}
                                                 />
                                             ))}

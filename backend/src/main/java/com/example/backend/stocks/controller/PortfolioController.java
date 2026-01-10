@@ -1,7 +1,6 @@
 package com.example.backend.stocks.controller;
 
 import com.example.backend.authentication.model.User;
-import com.example.backend.authentication.repository.UserRepository;
 import com.example.backend.stocks.dto.PortfolioHistoryResponse;
 import com.example.backend.stocks.dto.PortfolioResponse;
 import com.example.backend.stocks.service.PortfolioService;
@@ -23,12 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class PortfolioController {
 
     private final PortfolioService portfolioService;
-    private final UserRepository userRepository;
-
-//    @GetMapping("")
-//  public PortfolioResponse getPortfolio(@AuthenticationPrincipal User user){
-//       return portfolioService.getPortfolio(user);
-//  }
 
     @Operation(
             summary = "Get current user's portfolio",

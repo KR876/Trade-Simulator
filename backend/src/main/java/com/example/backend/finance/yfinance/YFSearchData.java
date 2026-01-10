@@ -6,14 +6,14 @@ import java.util.List;
 
 @Data
 public class YFSearchData {
-    List<Result> data;
+    private List<Result> data;
 
     @Data
     public static class Result {
-        public String symbol;
-        public Float regularMarketChange;
-        public Float regularMarketPercentChange;
-        public Float regularMarketPrice;
-        public String shortName;
+        private String symbol;
+        private Float regularMarketChange;
+        private Float regularMarketPercentChange;
+        private Float regularMarketPrice;
+        private String shortName;
     }
 }
