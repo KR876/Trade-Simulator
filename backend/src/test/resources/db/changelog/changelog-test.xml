@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <include file="/db/changelog/changelog-master.xml"/>
+
+    <changeSet id="add_user" author="Jan Hendrik Jõgi">
+        <insert tableName="user">
+            <column name="id" valueNumeric="1"/>
+            <column name="username" value="testuser1"/>
+            <!-- password: password -->
+            <column name="password" value="$2a$10$o1zisRlC2HS8BKyqViXUtOifqgGog4gRn2Q7JglKDY2tr34j4O3KG"/>
+            <column name="balance" valueNumeric="50000.00"/>
+        </insert>
+        <insert tableName="user">
+            <column name="id" valueNumeric="2"/>
+            <column name="username" value="testuser2"/>
+            <!-- password: password -->
+            <column name="password" value="$2a$10$o1zisRlC2HS8BKyqViXUtOifqgGog4gRn2Q7JglKDY2tr34j4O3KG"/>
+            <column name="balance" valueNumeric="0.50"/>
+        </insert>
+        <sql>ALTER SEQUENCE user_id_seq RESTART WITH 10</sql>
+    </changeSet>
+
+    <changeSet id="add_leaderboard_data" author="Jan Hendrik Jõgi">
+        <insert tableName="leaderboard_data">
+            <column name="user_id" valueNumeric="1"/>
+            <column name="change_1d" valueNumeric="5.00"/>
+            <column name="change_7d" valueNumeric="10.00"/>
+            <column name="change_30d" valueNumeric="50.00"/>
+        </insert>
+        <insert tableName="leaderboard_data">
+            <column name="user_id" valueNumeric="2"/>
+            <column name="change_1d" valueNumeric="3.00"/>
+            <column name="change_7d" valueNumeric="15.00"/>
+            <column name="change_30d" valueNumeric="30.00"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="add_watchlist_data" author="Jan Hendrik Jõgi">
+        <insert tableName="watchlist">
+            <column name="user_id" valueNumeric="1"/>
+            <column name="stock_symbol" value="yf:AAPL"/>
+        </insert>
+        <insert tableName="watchlist">
+            <column name="user_id" valueNumeric="1"/>
+            <column name="stock_symbol" value="yf:INTC"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="add_transaction_data" author="Jan Hendrik Jõgi">
+        <insert tableName="transactions">
+            <column name="user_id" valueNumeric="2"/>
+            <column name="stock_symbol" value="yf:AAPL"/>
+            <column name="type" value="BUY"/>
+            <column name="quantity" valueNumeric="10"/>
+            <column name="price_per_share" valueNumeric="100.0"/>
+            <column name="total_amount" valueNumeric="1000.0"/>
+            <column name="transaction_date" value="2025-12-01 12:43:00"/>
+        </insert>
+        <insert tableName="transactions">
+            <column name="user_id" valueNumeric="2"/>
+            <column name="stock_symbol" value="yf:AAPL"/>
+            <column name="type" value="SELL"/>
+            <column name="quantity" valueNumeric="10"/>
+            <column name="price_per_share" valueNumeric="150.0"/>
+            <column name="total_amount" valueNumeric="1500.0"/>
+            <column name="transaction_date" value="2025-12-02 13:20:00"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

@@ -5,8 +5,10 @@ import com.example.backend.finance.dto.StockInfoSimple;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "Combines stock information and its historical data")
 public class StockInfoAndHistoryDto {
