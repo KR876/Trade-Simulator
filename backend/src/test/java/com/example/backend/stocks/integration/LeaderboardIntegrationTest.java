@@ -1,6 +1,7 @@
-package com.example.backend.stocks;
+package com.example.backend.stocks.integration;
 
 import com.example.backend.AbstractIntegrationTest;
+import com.example.backend.TestService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -18,8 +19,12 @@ class LeaderboardIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private MockMvc mvc;
 
+    @Autowired
+    private TestService testService;
+
     @Test
     void getLeaderboardChange1D() throws Exception {
+        testService.setupLeaderboardData();
         mvc.perform(get("/api/public/leaderboard/change-1d")
                         .param("page", "1")
                         .param("limit", "10"))
@@ -36,6 +41,7 @@ class LeaderboardIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void getLeaderboardChange7D() throws Exception {
+        testService.setupLeaderboardData();
         mvc.perform(get("/api/public/leaderboard/change-7d")
                         .param("page", "1")
                         .param("limit", "10"))
@@ -52,6 +58,7 @@ class LeaderboardIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void getLeaderboardChange30D() throws Exception {
+        testService.setupLeaderboardData();
         mvc.perform(get("/api/public/leaderboard/change-30d")
                         .param("page", "1")
                         .param("limit", "10"))

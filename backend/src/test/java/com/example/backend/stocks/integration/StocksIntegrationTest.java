@@ -1,4 +1,4 @@
-package com.example.backend.stocks;
+package com.example.backend.stocks.integration;
 
 import com.example.backend.AbstractIntegrationTest;
 import com.example.backend.finance.dto.StockInfoSimple;

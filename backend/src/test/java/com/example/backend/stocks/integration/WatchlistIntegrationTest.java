@@ -1,4 +1,4 @@
-package com.example.backend.stocks;
+package com.example.backend.stocks.integration;
 
 import com.example.backend.AbstractIntegrationTest;
 import org.junit.jupiter.api.Test;

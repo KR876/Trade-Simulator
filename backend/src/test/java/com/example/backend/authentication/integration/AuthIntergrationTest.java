@@ -1,4 +1,4 @@
-package com.example.backend.authentication;
+package com.example.backend.authentication.integration;
 
 import com.example.backend.AbstractIntegrationTest;
 import com.jayway.jsonpath.JsonPath;
