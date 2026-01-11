@@ -1,4 +1,5 @@
 import AllocationChart from "@/components/AllocationChart.jsx";
+import PortfolioHistoryChart from "@/components/PortfolioHistoryChart.jsx";
 
 export default function Dashboard() {
     return (
@@ -9,6 +10,7 @@ export default function Dashboard() {
                     <p className="text-muted-foreground">Welcome back! Here's your portfolio overview.</p>
                 </div>
             </div>
+            <PortfolioHistoryChart />
             <div className="flex flex-col md:flex-row md:space-x-6 space-y-6 md:space-y-0">
                 <AllocationChart/>
             </div>
