@@ -88,9 +88,6 @@ function Welcome() {
                                     <ChevronRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
                                 </button>
                             </Link>
-                            <button className="px-8 py-4 bg-zinc-900 text-white font-semibold rounded-lg border border-zinc-800 hover:bg-zinc-800 transition duration-200">
-                                Watch Demo
-                            </button>
                         </div>
                         <div className="flex space-x-8 pt-4">
                             <div>
