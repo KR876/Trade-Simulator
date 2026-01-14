@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { useTheme } from "./ThemeProvider.jsx"
+import {useEffect, useState} from "react";
+import {Link, useLocation} from "react-router-dom";
+import {Button} from "@/components/ui/button";
+import {useTheme} from "./ThemeProvider.jsx"
 import {
     LayoutDashboard,
     TrendingUp,
@@ -15,33 +15,31 @@ import {
     Moon,
     Sun,
 } from "lucide-react";
-import { apiFetch, logout } from "@/lib/api.js";
+import {apiFetch, logout} from "@/lib/api.js";
+import {useUserInfo} from "@/hooks/useUserInfo.js";
 
 export default function Navigation() {
     const location = useLocation();
     const [user, setUser] = useState(null);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const { theme, setTheme } = useTheme();
+    const {theme, setTheme} = useTheme();
+
+    const {data: userInfo} = useUserInfo();
 
     useEffect(() => {
-        async function fetchUserInfo() {
-            try {
-                const response = await apiFetch("/api/user/me");
-                const data = await response.json();
-                setUser(data);
-            } catch (error) {
-                console.error("Error fetching user info:", error);
-            }
+        if (userInfo) {
+            setUser(userInfo);
         }
-        fetchUserInfo();
-    }, []);
+    }, [userInfo]);
+
+    console.log(userInfo);
 
     const navItems = [
-        { path: "/Dashboard", label: "Dashboard", icon: LayoutDashboard },
-        { path: "/Trade", label: "Trade", icon: TrendingUp },
-        { path: "/Portfolio", label: "Portfolio", icon: Briefcase },
-        { path: "/transactions", label: "Transactions", icon: History },
-        { path: "/Leaderboards", label: "Leaderboards", icon: Trophy },
+        {path: "/Dashboard", label: "Dashboard", icon: LayoutDashboard},
+        {path: "/Trade", label: "Trade", icon: TrendingUp},
+        {path: "/Portfolio", label: "Portfolio", icon: Briefcase},
+        {path: "/transactions", label: "Transactions", icon: History},
+        {path: "/Leaderboards", label: "Leaderboards", icon: Trophy},
     ];
 
     const isActive = (path) => location.pathname === path;
@@ -56,7 +54,7 @@ export default function Navigation() {
                 <div className="flex items-center justify-between h-16">
                     <div className="flex items-center space-x-8">
                         <Link to="/Dashboard" className="flex items-center space-x-2">
-                            <TrendingUp className="h-6 w-6 text-primary" />
+                            <TrendingUp className="h-6 w-6 text-primary"/>
                             <span className="text-xl font-bold text-foreground">
                                 InvestSim
                              </span>
@@ -76,7 +74,7 @@ export default function Navigation() {
                                                     : "text-muted-foreground hover:text-foreground"
                                             }`}
                                         >
-                                            <Icon className="h-4 w-4" />
+                                            <Icon className="h-4 w-4"/>
                                             <span>{item.label}</span>
                                         </Button>
                                     </Link>
@@ -90,12 +88,12 @@ export default function Navigation() {
                         {user && (
                             <div className="flex items-center space-x-4 px-4 py-2 bg-secondary/50 rounded-lg">
                                 <div className="flex items-center space-x-2">
-                                    <User className="h-4 w-4 text-muted-foreground" />
+                                    <User className="h-4 w-4 text-muted-foreground"/>
                                     <span className="text-sm font-medium text-foreground">
                                         {user.username}
                                     </span>
                                 </div>
-                                <div className="h-4 w-px bg-border" />
+                                <div className="h-4 w-px bg-border"/>
                                 <div className="text-sm">
                                     <span className="text-muted-foreground">Balance: </span>
                                     <span className="font-semibold text-foreground">
@@ -110,9 +108,9 @@ export default function Navigation() {
                             onClick={toggleTheme}
                         >
                             {theme === "light" ? (
-                                <Moon className="h-4 w-4" />
+                                <Moon className="h-4 w-4"/>
                             ) : (
-                                <Sun className="h-4 w-4" />
+                                <Sun className="h-4 w-4"/>
                             )}
                         </Button>
                         <Button
@@ -121,7 +119,7 @@ export default function Navigation() {
                             onClick={logout}
                             className="flex items-center space-x-2"
                         >
-                            <LogOut className="h-4 w-4" />
+                            <LogOut className="h-4 w-4"/>
                             <span>Logout</span>
                         </Button>
                     </div>
@@ -132,9 +130,9 @@ export default function Navigation() {
                         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                     >
                         {mobileMenuOpen ? (
-                            <X className="h-6 w-6 text-foreground" />
+                            <X className="h-6 w-6 text-foreground"/>
                         ) : (
-                            <Menu className="h-6 w-6 text-foreground" />
+                            <Menu className="h-6 w-6 text-foreground"/>
                         )}
                     </button>
                 </div>
@@ -146,7 +144,7 @@ export default function Navigation() {
                         {user && (
                             <div className="px-4 py-3 mb-4 bg-secondary/50 rounded-lg">
                                 <div className="flex items-center space-x-2 mb-2">
-                                    <User className="h-4 w-4 text-muted-foreground" />
+                                    <User className="h-4 w-4 text-muted-foreground"/>
                                     <span className="text-sm font-medium text-foreground">
                                         {user.username}
                                     </span>
@@ -165,9 +163,9 @@ export default function Navigation() {
                                         onClick={toggleTheme}
                                     >
                                         {theme === "light" ? (
-                                            <Moon className="h-4 w-4" />
+                                            <Moon className="h-4 w-4"/>
                                         ) : (
-                                            <Sun className="h-4 w-4" />
+                                            <Sun className="h-4 w-4"/>
                                         )}
                                     </Button>
                                 </div>
@@ -192,7 +190,7 @@ export default function Navigation() {
                                                     : "text-muted-foreground hover:text-foreground"
                                             }`}
                                         >
-                                            <Icon className="h-4 w-4 mr-2" />
+                                            <Icon className="h-4 w-4 mr-2"/>
                                             {item.label}
                                         </Button>
                                     </Link>
@@ -207,7 +205,7 @@ export default function Navigation() {
                                 className="w-full justify-start"
                                 onClick={logout}
                             >
-                                <LogOut className="h-4 w-4 mr-2" />
+                                <LogOut className="h-4 w-4 mr-2"/>
                                 Logout
                             </Button>
                         </div>

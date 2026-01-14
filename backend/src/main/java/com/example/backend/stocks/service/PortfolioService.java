@@ -38,6 +38,9 @@ public class PortfolioService {
     private final PortfolioMapper portfolioMapper;
     private final AnalysisService analysisService;
 
+
+    private final BigDecimal INITIAL_PORTFOLIO_VALUE = new BigDecimal("100000");
+
     public PortfolioResponse getPortfolio(User user) {
         List<Portfolio> portfolios = portfolioRepository.findByUser(user);
 
@@ -73,15 +76,13 @@ public class PortfolioService {
         }
 
         BigDecimal currentValue = cash.add(currentInvestmentValue);
-        BigDecimal portfolioReturnPercent = BigDecimal.ZERO;
-        BigDecimal investmentReturnPercent = BigDecimal.ZERO;
+        BigDecimal portfolioReturnPercent = currentValue.subtract(INITIAL_PORTFOLIO_VALUE)
+                .divide(INITIAL_PORTFOLIO_VALUE, 4, RoundingMode.HALF_UP)
+                .multiply(BigDecimal.valueOf(100))
+                .setScale(2, RoundingMode.HALF_UP);
 
+        BigDecimal investmentReturnPercent = BigDecimal.ZERO;
         if (totalInvested.compareTo(BigDecimal.ZERO) > 0) {
-            BigDecimal totalCapital = totalInvested.add(cash);
-            portfolioReturnPercent = currentValue.subtract(totalCapital)
-                    .divide(totalCapital, 4, RoundingMode.HALF_UP)
-                    .multiply(BigDecimal.valueOf(100))
-                    .setScale(2, RoundingMode.HALF_UP);
             investmentReturnPercent = currentInvestmentValue.subtract(totalInvested)
                     .divide(totalInvested, 4, RoundingMode.HALF_UP)
                     .multiply(BigDecimal.valueOf(100))

@@ -15,6 +15,7 @@ import {
 } from "recharts";
 import { apiFetch } from "../lib/api.js";
 import PropTypes from "prop-types";
+import {useUserInfo} from "@/hooks/useUserInfo.js";
 
 StockChart.propTypes = {
   stock: PropTypes.object.isRequired,
@@ -106,6 +107,8 @@ function TradeForm({ selectedStock, stock, onBalanceUpdate }) {
   const [tradeLoading, setTradeLoading] = useState(false);
   const [tradeMessage, setTradeMessage] = useState(null);
 
+  const {refetchUserInfo } = useUserInfo();
+
   const handleTrade = async (type) => {
     if (quantity <= 0) {
       setTradeMessage({ type: "error", text: "Quantity must be positive" });
@@ -137,6 +140,7 @@ function TradeForm({ selectedStock, stock, onBalanceUpdate }) {
         setQuantity(1);
 
         onBalanceUpdate?.(data.newBalance);
+        refetchUserInfo();
       } else {
         setTradeMessage({
           type: "error",
