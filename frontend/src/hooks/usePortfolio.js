@@ -10,9 +10,14 @@ const fetchPortfolio = async () => {
 }
 
 export function usePortfolio() {
-    return useQuery({
+    const query = useQuery({
         queryKey: ["portfolio"],
         queryFn: fetchPortfolio,
         refetchInterval: 60000 * 30,
     })
+
+    return {
+        ...query,
+        refetchPortfolio: query.refetch,
+    };
 }

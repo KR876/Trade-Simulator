@@ -32,8 +32,6 @@ export default function Navigation() {
         }
     }, [userInfo]);
 
-    console.log(userInfo);
-
     const navItems = [
         {path: "/Dashboard", label: "Dashboard", icon: LayoutDashboard},
         {path: "/Trade", label: "Trade", icon: TrendingUp},
