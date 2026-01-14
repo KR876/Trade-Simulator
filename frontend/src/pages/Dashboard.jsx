@@ -1,6 +1,7 @@
 import AllocationChart from "@/components/AllocationChart.jsx";
 import PortfolioHistoryChart from "@/components/PortfolioHistoryChart.jsx";
 import PortfolioPerformanceInfo from "@/components/PortfolioPerformanceInfo.jsx";
+import TradeStatistics from "../components/TradeStatistics.jsx";
 
 export default function Dashboard() {
     return (
@@ -15,6 +16,9 @@ export default function Dashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <AllocationChart/>
                 <PortfolioPerformanceInfo/>
+                <div className="md:col-span-2">
+                    <TradeStatistics />
+                </div>
             </div>
         </div>
     )

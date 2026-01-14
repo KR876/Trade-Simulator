@@ -1,6 +1,7 @@
 package com.example.backend.stocks.controller;
 
 import com.example.backend.authentication.model.User;
+import com.example.backend.stocks.dto.TradeStatisticsResponse;
 import com.example.backend.stocks.dto.TransactionHistoryResponse;
 import com.example.backend.stocks.service.TransactionService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -9,6 +10,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -41,5 +43,25 @@ public class TransactionController {
     public List<TransactionHistoryResponse> getTransactionHistory(
             @AuthenticationPrincipal User user) {
         return transactionService.getTransactionHistory(user);
+    }
+
+    @Operation(
+            summary = "Get trade statistics",
+            description = "Returns trading performance statistics including win rate, profitable/unprofitable trades, and more."
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Trade statistics retrieved successfully"
+    )
+    @ApiResponse(
+            responseCode = "401",
+            description = "Unauthorized - user not authenticated",
+            content = @Content(schema = @Schema(ref = "#/components/schemas/ErrorResponse"))
+    )
+    @GetMapping("/statistics")
+    public ResponseEntity<TradeStatisticsResponse> getTradeStatistics(
+        @AuthenticationPrincipal User user) {
+        TradeStatisticsResponse statistics = transactionService.getTradeStatistics(user);
+        return ResponseEntity.ok(statistics);
     }
 }
