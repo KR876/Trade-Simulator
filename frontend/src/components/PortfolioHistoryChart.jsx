@@ -40,8 +40,10 @@ export default function PortfolioHistoryChart() {
     const INITIAL_VALUE = 100000;
 
     const portfolioValue = portfolio?.currentValue ?? 0;
-    const change = portfolio ? portfolioValue - INITIAL_VALUE : 0;
-    const portfolioReturnPercent = portfolio?.portfolioReturnPercent?.toFixed(2) ?? 0;
+    const change = portfolio?.currentValue ? portfolioValue - INITIAL_VALUE : 0;
+    const portfolioReturnPercent = portfolio?.currentValue
+        ? ((change / INITIAL_VALUE) * 100).toFixed(2)
+        : "0.00";
 
     const isPositive = portfolioReturnPercent >= 0;
 
