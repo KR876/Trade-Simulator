@@ -8,6 +8,7 @@ import Portfolio from "@/pages/Portfolio.jsx";
 import Dashboard from "@/pages/Dashboard.jsx";
 import Leaderboards from "@/pages/Leaderboards.jsx";
 import TransactionHistory from "./pages/TransactionHistory.jsx";
+import Navigation from "@/components/Navigation.jsx";
 import PropTypes from "prop-types";
 
 const queryClient = new QueryClient();
@@ -16,12 +17,16 @@ const isAuthenticated = () => {
     return !!localStorage.getItem('jwt');
 };
 
-
 function ProtectedRoute({ children }) {
     if (!isAuthenticated()) {
         return <Navigate to="/login" replace />;
     }
-    return children;
+    return (
+        <>
+            <Navigation />
+            {children}
+        </>
+    );
 }
 
 ProtectedRoute.propTypes = {

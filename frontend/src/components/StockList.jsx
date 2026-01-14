@@ -1,6 +1,6 @@
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
 import {Input} from "@/components/ui/input";
-import {Search, Star, TrendingDown, TrendingUp} from "lucide-react";
+import {Search, Star, TrendingDown, TrendingUp, RefreshCw} from "lucide-react";
 import PropTypes from "prop-types";
 import {useEffect, useMemo, useState} from "react";
 import {Button} from "@/components/ui/button.jsx";
@@ -8,15 +8,19 @@ import {useWatchlist} from "@/hooks/useWatchlist.js";
 import {Spinner} from "@/components/ui/spinner.jsx";
 
 StockList.propTypes = {
-  onSelectStock: PropTypes.func.isRequired,
-  selectedStock: PropTypes.string,
+    onSelectStock: PropTypes.func.isRequired,
+    selectedStock: PropTypes.string,
+    onMobileBack: PropTypes.func,
 };
 
-export function StockList({onSelectStock, selectedStock}) {
+export function StockList({onSelectStock, selectedStock, onMobileBack}) {
     const [activeSearchTerm, setActiveSearchTerm] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
     const [stocks, setStocks] = useState([]);
     const [activeTab, setActiveTab] = useState("popular");
+    const [lastUpdated, setLastUpdated] = useState(new Date());
+    const [isRefreshing, setIsRefreshing] = useState(false);
+    const [timeAgo, setTimeAgo] = useState("just now");
 
     const {
         data: watchlistData,
@@ -33,6 +37,7 @@ export function StockList({onSelectStock, selectedStock}) {
     const switchTab = (tab) => {
         setActiveTab(tab);
         onSelectStock("");
+        onMobileBack?.();
     }
 
     const fetchStocks = async (maybeQuery) => {
@@ -49,10 +54,51 @@ export function StockList({onSelectStock, selectedStock}) {
                 const data = await response.json();
                 setStocks(data);
             }
+            setLastUpdated(new Date());
         } catch (error) {
             console.error("Error fetching stocks:", error);
         }
     };
+
+    const handleManualRefresh = async () => {
+        setIsRefreshing(true);
+        await fetchStocks(searchTerm);
+        setTimeout(() => setIsRefreshing(false), 500);
+    };
+
+    // Update "time ago" display every 10 seconds
+    useEffect(() => {
+        const updateTimeAgo = () => {
+            const now = new Date();
+            const diffInSeconds = Math.floor((now - lastUpdated) / 1000);
+
+            if (diffInSeconds < 10) {
+                setTimeAgo("just now");
+            } else if (diffInSeconds < 60) {
+                setTimeAgo(`${diffInSeconds}s ago`);
+            } else if (diffInSeconds < 3600) {
+                const minutes = Math.floor(diffInSeconds / 60);
+                setTimeAgo(`${minutes}m ago`);
+            } else {
+                const hours = Math.floor(diffInSeconds / 3600);
+                setTimeAgo(`${hours}h ago`);
+            }
+        };
+
+        updateTimeAgo();
+        const interval = setInterval(updateTimeAgo, 10000); // Update every 10 seconds
+
+        return () => clearInterval(interval);
+    }, [lastUpdated]);
+
+    // Auto-refresh every 60 seconds
+    useEffect(() => {
+        const autoRefreshInterval = setInterval(() => {
+            fetchStocks(searchTerm);
+        }, 60000); // 60 seconds
+
+        return () => clearInterval(autoRefreshInterval);
+    }, [searchTerm]);
 
     useEffect(() => {
         fetchStocks();
@@ -87,11 +133,27 @@ export function StockList({onSelectStock, selectedStock}) {
     return (
         <Card className="bg-card">
             <CardHeader>
-                <CardTitle className="text-card-foreground">Market Watch</CardTitle>
+                <div className="flex items-center justify-between">
+                    <CardTitle className="text-card-foreground">Market Watch</CardTitle>
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground">
+                            Updated {timeAgo}
+                        </span>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={handleManualRefresh}
+                            disabled={isRefreshing}
+                        >
+                            <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+                        </Button>
+                    </div>
+                </div>
                 <div className="relative mt-4">
                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/>
                     <Input
-                        placeholder="Search stocks..."
+                        placeholder="Type 3+ letters (AAPL, TSLA, MSFT)..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="pl-10 bg-background text-foreground"
