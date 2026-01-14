@@ -3,6 +3,7 @@ package com.example.backend.stocks.integration;
 import com.example.backend.AbstractIntegrationTest;
 import com.example.backend.TestService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.MediaType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -74,6 +75,19 @@ class PortfolioIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.values[1]").value(550.00))
                 .andExpect(jsonPath("$.values[2]").value(700.00))
                 .andExpect(jsonPath("$.values[3]").value(750.00));
+    }
+
+    @Test
+    void getPortfolioMetrics_returnsMetricsForUser() throws Exception {
+        // Setup portfolio with values
+        testService.setupPortfolioValueHistory();
+
+        mvc.perform(get("/api/portfolio/metrics")
+                        .with(testUser1()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.averageDailyGrowth").isNumber())
+                .andExpect(jsonPath("$.volatility").isNumber())
+                .andExpect(jsonPath("$.sharpeRatio").isNumber());
     }
 
 }

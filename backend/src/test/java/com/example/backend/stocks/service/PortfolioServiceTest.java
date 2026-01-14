@@ -6,6 +6,8 @@ import com.example.backend.finance.FinanceDataSource;
 import com.example.backend.finance.dto.StockInfoExtended;
 import com.example.backend.finance.dto.StockInfoSimple;
 import com.example.backend.stocks.dto.Holding;
+import com.example.backend.stocks.dto.PortfolioHistoryResponse;
+import com.example.backend.stocks.dto.PortfolioMetricsResponse;
 import com.example.backend.stocks.mapper.PortfolioMapper;
 import com.example.backend.stocks.mapper.PortfolioMapperImpl;
 import com.example.backend.stocks.model.Portfolio;
@@ -20,15 +22,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 
 import static com.example.backend.AssertUtil.assertBigDecimalClose;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class PortfolioServiceTest {
@@ -46,6 +45,9 @@ class PortfolioServiceTest {
 
     @Mock
     private PortfolioValueHistoryRepository portfolioValueHistoryRepository;
+
+    @Mock
+    private AnalysisService analysisService;
 
     @InjectMocks
     private PortfolioService portfolioService;
@@ -255,5 +257,61 @@ class PortfolioServiceTest {
                 fail("Unexpected user ID in portfolio value history: " + pvh.getUser().getId());
             }
         }
+    }
+
+    @Test
+    void calculateMetrics_shouldPopulateMetrics_whenEnoughHistoryExists() {
+        User user = User.builder()
+                .id(1L)
+                .username("testuser")
+                .balance(BigDecimal.valueOf(1000))
+                .build();
+
+        PortfolioHistoryResponse history = mock(PortfolioHistoryResponse.class);
+        List<BigDecimal> values = List.of(
+                BigDecimal.valueOf(100),
+                BigDecimal.valueOf(102),
+                BigDecimal.valueOf(101)
+        );
+        when(history.getValues()).thenReturn(values);
+
+        PortfolioService spyService = spy(portfolioService);
+        doReturn(history).when(spyService).getPortfolioHistory(user);
+
+        when(analysisService.calculateAverageDailyGrowth(anyList()))
+                .thenReturn(Optional.of(0.01));
+        when(analysisService.calculateVolatility(anyList()))
+                .thenReturn(Optional.of(0.02));
+        when(analysisService.calculateSharpeRatio(anyList()))
+                .thenReturn(Optional.of(1.5));
+
+        PortfolioMetricsResponse result = spyService.calculateMetrics(user);
+
+        assertNotNull(result);
+        assertEquals(0.01, result.getAverageDailyGrowth());
+        assertEquals(0.02, result.getVolatility());
+        assertEquals(1.5, result.getSharpeRatio());
+
+        verify(analysisService).calculateAverageDailyGrowth(anyList());
+        verify(analysisService).calculateVolatility(anyList());
+        verify(analysisService).calculateSharpeRatio(anyList());
+    }
+
+
+    @Test
+    void testCalculateMetricsWithLessThanTwoValues() {
+        User user = new User();
+        PortfolioHistoryResponse history = mock(PortfolioHistoryResponse.class);
+        when(history.getValues()).thenReturn(List.of(BigDecimal.valueOf(100)));
+
+        PortfolioService spyService = spy(portfolioService);
+        doReturn(history).when(spyService).getPortfolioHistory(user);
+
+        PortfolioMetricsResponse result = spyService.calculateMetrics(user);
+
+        assertNotNull(result);
+        assertNull(result.getAverageDailyGrowth());
+        assertNull(result.getVolatility());
+        assertNull(result.getSharpeRatio());
     }
 }
