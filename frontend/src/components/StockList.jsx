@@ -45,11 +45,16 @@ export function StockList({onSelectStock, selectedStock, onMobileBack}) {
     }
 
     const toggleCompareSelection = (identifier) => {
-        setSelectedForCompare(prev =>
-            prev.includes(identifier)
-                ? prev.filter(id => id !== identifier)
-                : [...prev, identifier]
-        );
+        setSelectedForCompare(prev => {
+            if (prev.includes(identifier)) {
+                return prev.filter(id => id !== identifier);
+            } else {
+                if (prev.length >= 5) {
+                    return prev;
+                }
+                return [...prev, identifier];
+            }
+        });
     };
 
     const fetchStocks = async (maybeQuery) => {
