@@ -3,13 +3,15 @@ import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.jsx
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.jsx";
 import {Badge} from "@/components/ui/badge.jsx";
 import {Skeleton} from "@/components/ui/skeleton.jsx";
-import {Link} from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
 import {Briefcase} from "lucide-react";
 
 export default function Portfolio() {
     const {data, isLoading, error} = usePortfolio();
 
     let holdings = data?.holdings ?? [];
+
+    const navigate = useNavigate();
 
     return (
         <div className="container mx-auto px-4 py-8">
@@ -22,8 +24,8 @@ export default function Portfolio() {
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-card-foreground">
-                        <Briefcase className="h-5 w-5" />
-                            Holdings
+                        <Briefcase className="h-5 w-5"/>
+                        Holdings
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -79,7 +81,10 @@ export default function Portfolio() {
                                 const gainLoss = marketValue - cost;
                                 const gainLossPercentage = (gainLoss / cost) * 100;
                                 return (
-                                    <TableRow key={holding.id}>
+                                    <TableRow key={holding.id}
+                                              className="cursor-pointer font-semibold"
+                                              onClick={() => navigate(`/Trade?symbol=${holding.stockSymbol}`)}
+                                    >
                                         <TableCell className="text-left py-3 px-4 font-semibold text-base">
                                             {holding.stockSymbol}
                                         </TableCell>

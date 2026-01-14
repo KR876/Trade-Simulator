@@ -1,10 +1,16 @@
-import { StockList } from "@/components/StockList";
-import { TradingPanel } from "@/components/TradingPanel";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import {StockList} from "@/components/StockList";
+import {TradingPanel} from "@/components/TradingPanel";
+import {useEffect, useState} from "react";
+import {Button} from "@/components/ui/button";
+import {ArrowLeft} from "lucide-react";
+import {useNavigate, useSearchParams} from "react-router-dom";
 
 export default function Trade() {
+    const [searchParams] = useSearchParams();
+    const symbolFromUrl = searchParams.get("symbol");
+
+    const navigate = useNavigate();
+
     const [selectedStock, setSelectedStock] = useState(null);
     const [showMobileDetail, setShowMobileDetail] = useState(false);
 
@@ -17,6 +23,15 @@ export default function Trade() {
         setShowMobileDetail(false);
         setSelectedStock(null);
     };
+
+    useEffect(() => {
+        if (symbolFromUrl) {
+            const symbol = "yf:" + symbolFromUrl;
+            handleSelectStock(symbol);
+
+            navigate('/Trade', { replace: true });
+        }
+    }, [symbolFromUrl, navigate]);
 
     const shouldHideStockList = selectedStock && showMobileDetail;
 
@@ -52,11 +67,11 @@ export default function Trade() {
                             className="mb-4 lg:hidden"
                             onClick={handleBack}
                         >
-                            <ArrowLeft className="h-4 w-4 mr-2" />
+                            <ArrowLeft className="h-4 w-4 mr-2"/>
                             Back to Stocks
                         </Button>
                     )}
-                    <TradingPanel selectedStock={selectedStock} />
+                    <TradingPanel selectedStock={selectedStock}/>
                 </div>
             </div>
         </main>
