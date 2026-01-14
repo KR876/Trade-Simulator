@@ -7,6 +7,7 @@ import com.example.backend.finance.dto.StockInfoExtended;
 import com.example.backend.finance.dto.StockInfoSimple;
 import com.example.backend.stocks.dto.Holding;
 import com.example.backend.stocks.dto.PortfolioHistoryResponse;
+import com.example.backend.stocks.dto.PortfolioMetricsResponse;
 import com.example.backend.stocks.dto.PortfolioResponse;
 import com.example.backend.stocks.mapper.PortfolioMapper;
 import com.example.backend.stocks.model.Portfolio;
@@ -35,6 +36,7 @@ public class PortfolioService {
     private final FinanceDataSource financeDataSource;
     private final UserRepository userRepository;
     private final PortfolioMapper portfolioMapper;
+    private final AnalysisService analysisService;
 
     public PortfolioResponse getPortfolio(User user) {
         List<Portfolio> portfolios = portfolioRepository.findByUser(user);
@@ -151,5 +153,34 @@ public class PortfolioService {
         }
 
         portfolioValueHistoryRepository.saveAll(historyEntries);
+    }
+
+    public PortfolioMetricsResponse calculateMetrics(User user) {
+        PortfolioHistoryResponse history = getPortfolioHistory(user);
+
+        if (history.getValues().size() < 2) {
+            return new PortfolioMetricsResponse();
+        }
+
+        List<BigDecimal> values = history.getValues();
+        List<Double> dailyReturns = new ArrayList<>();
+
+        for (int i = 1; i < values.size(); i++) {
+            BigDecimal previous = values.get(i - 1);
+            BigDecimal current = values.get(i);
+
+            BigDecimal dailyReturn = current
+                    .subtract(previous)
+                    .divide(previous, 8, RoundingMode.HALF_UP);
+
+            dailyReturns.add(dailyReturn.doubleValue());
+        }
+
+        PortfolioMetricsResponse response = new PortfolioMetricsResponse();
+        response.setAverageDailyGrowth(analysisService.calculateAverageDailyGrowth(dailyReturns).orElse(null));
+        response.setVolatility(analysisService.calculateVolatility(dailyReturns).orElse(null));
+        response.setSharpeRatio(analysisService.calculateSharpeRatio(dailyReturns).orElse(null));
+
+        return response;
     }
 }

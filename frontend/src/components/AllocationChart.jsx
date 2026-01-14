@@ -112,12 +112,18 @@ export default function AllocationChart() {
                         )}
 
                         {error && (
-                            <div className="flex justify-center items-center min-h-40 text-red-500 mb-4 text-xl">
+                            <div className="flex justify-center items-center min-h-40 text-red-500 mb-4">
                                 <span>{error.message}</span>
                             </div>
                         )}
 
-                        {data && chartData && (
+                        {data && chartData && !chartData.length && (
+                            <div className="flex justify-center items-center min-h-40 text-gray-500 mb-4">
+                                No portfolio data available
+                            </div>
+                        )}
+
+                        {data && chartData && chartData.length > 0 && (
                             <ChartContainer
                                 config={{}}
                                 className="w-full h-[400px]"
@@ -127,7 +133,7 @@ export default function AllocationChart() {
                                         <ChartTooltip
                                             cursor={false}
                                             content={<ChartTooltipContent hideLabel/>}
-                                            formatter={(value, name, props) => [`${name}: `, `$${value}`]}
+                                            formatter={(value, name, props) => [`${name}: `, `$${value.toFixed(2)}`]}
                                         />
                                         <Pie
                                             className="outline-none"
