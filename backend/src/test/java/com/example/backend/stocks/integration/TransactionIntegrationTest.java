@@ -9,6 +9,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -53,6 +54,7 @@ class TransactionIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isCreated());
 
         mvc.perform(get("/api/transactions").with(testUser1()))
+                .andDo(print())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].stockSymbol").value("INTC"))
                 .andExpect(jsonPath("$[0].type").value("SELL"))
@@ -62,4 +64,32 @@ class TransactionIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$[1].quantity").value(1));
     }
 
+    @Test
+    void getTradeStatistics_returnsStatistics() throws Exception {
+        // Create trades (same pattern as newTransactionsGetsListed)
+        mvc.perform(post("/api/trade/buy")
+                        .contentType("application/json")
+                        .content("{\"symbol\": \"yf:INTC\", \"quantity\": 1}")
+                        .with(testUser1()))
+                .andExpect(status().isCreated());
+
+        mvc.perform(post("/api/trade/sell")
+                        .contentType("application/json")
+                        .content("{\"symbol\": \"yf:INTC\", \"quantity\": 1}")
+                        .with(testUser1()))
+                .andExpect(status().isCreated());
+
+        // Check statistics
+        mvc.perform(get("/api/transactions/statistics").with(testUser1()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalTrades").value(2))
+                .andExpect(jsonPath("$.buyTrades").value(1))
+                .andExpect(jsonPath("$.sellTrades").value(1));
+    }
+
+    @Test
+    void getTradeStatistics_withoutAuthentication_returnsForbidden() throws Exception {
+        mvc.perform(get("/api/transactions/statistics"))
+                .andExpect(status().isForbidden());
+    }
 }
