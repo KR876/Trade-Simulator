@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 
+import static org.hamcrest.Matchers.closeTo;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -85,9 +86,11 @@ class PortfolioIntegrationTest extends AbstractIntegrationTest {
         mvc.perform(get("/api/portfolio/metrics")
                         .with(testUser1()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.averageDailyGrowth").isNumber())
-                .andExpect(jsonPath("$.volatility").isNumber())
-                .andExpect(jsonPath("$.sharpeRatio").isNumber());
+                .andExpect(jsonPath("$.averageDailyGrowth")
+                        .value(closeTo(0.25992105, 1e-6)))
+                .andExpect(jsonPath("$.volatility")
+                        .value(closeTo(0.2851777013, 1e-6)))
+                .andExpect(jsonPath("$.sharpeRatio")
+                        .value(closeTo(0.9815802957, 1e-6)));
     }
-
 }
