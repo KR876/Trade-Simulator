@@ -22,6 +22,12 @@
             <column name="password" value="$2a$10$o1zisRlC2HS8BKyqViXUtOifqgGog4gRn2Q7JglKDY2tr34j4O3KG"/>
             <column name="balance" valueNumeric="0.50"/>
         </insert>
+        <insert tableName="user">
+            <column name="id" valueNumeric="3"/>
+            <column name="username" value="testuser3"/>
+            <column name="password" value="$2a$10$o1zisRlC2HS8BKyqViXUtOifqgGog4gRn2Q7JglKDY2tr34j4O3KG"/>
+            <column name="balance" valueNumeric="50000.00"/>
+        </insert>
         <sql>ALTER SEQUENCE user_id_seq RESTART WITH 10</sql>
     </changeSet>
 

@@ -50,4 +50,6 @@ public abstract class AbstractIntegrationTest {
     public RequestPostProcessor testUser2() {
         return testUser(2L, "testuser2");
     }
+
+    public RequestPostProcessor testUser3() {return testUser(3L, "testuser3");}
 }

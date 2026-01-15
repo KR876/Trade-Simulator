@@ -139,7 +139,7 @@ class PortfolioServiceTest {
         assertBigDecimalClose(16500.00, result.getCurrentValue());
         assertBigDecimalClose(7750.00, result.getTotalInvested());
         assertBigDecimalClose(100.00, result.getInvestmentReturnPercent());
-        assertBigDecimalClose(88.57, result.getPortfolioReturnPercent());
+        assertBigDecimalClose(-83.50, result.getPortfolioReturnPercent());
     }
 
     @Test

@@ -70,17 +70,17 @@ class TransactionIntegrationTest extends AbstractIntegrationTest {
         mvc.perform(post("/api/trade/buy")
                         .contentType("application/json")
                         .content("{\"symbol\": \"yf:INTC\", \"quantity\": 1}")
-                        .with(testUser1()))
+                        .with(testUser3()))
                 .andExpect(status().isCreated());
 
         mvc.perform(post("/api/trade/sell")
                         .contentType("application/json")
                         .content("{\"symbol\": \"yf:INTC\", \"quantity\": 1}")
-                        .with(testUser1()))
+                        .with(testUser3()))
                 .andExpect(status().isCreated());
 
         // Check statistics
-        mvc.perform(get("/api/transactions/statistics").with(testUser1()))
+        mvc.perform(get("/api/transactions/statistics").with(testUser3()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalTrades").value(2))
                 .andExpect(jsonPath("$.buyTrades").value(1))
