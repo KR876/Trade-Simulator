@@ -63,7 +63,7 @@ export default function AuthForm({type}) {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message);
+                throw new Error(data.detail);
             }
 
             const token = data.token;
@@ -152,7 +152,7 @@ export default function AuthForm({type}) {
                         </Button>
                         <div className="text-center text-sm text-gray-600">
                             {type === "signup" ? "Already have an account?" : "Don't have an account?"}
-                            <Link to={type === "signup" ? "/login" : "/"}
+                            <Link to={type === "signup" ? "/login" : "/signup"}
                                   className="text-blue-600 hover:underline font-medium">
                                 {type === "signup" ? " Log in" : " Sign up"}
                             </Link>
